@@ -292,6 +292,20 @@ there's a strong reason not to. Every animation must respect
 
 ---
 
+### [x] 5.7 Design refresh and quality-of-life features
+
+- Friendlier heading font (Bricolage Grotesque), sticky frosted header with
+  a "Book now" button, wider layout, richer footer.
+- New home page: two-column hero with an illustrated booking preview,
+  service cards with icons, dark "how it works" band, meet-the-team
+  section, styled FAQ accordion and a closing call-to-action.
+- About page rebuilt (banner cards, favourite activities, "what you can
+  count on"); Reviews page gets an average-rating summary and a sticky form.
+- Account page: a "next event" card with a countdown, plus Add to Google
+  Calendar / download .ics for confirmed bookings.
+- Admin dashboard: at-a-glance stats, next confirmed event, tap-to-call /
+  email contact links, quieter "Hide" button.
+
 ## Phase 6 — Email notifications 🔑
 
 Needs an email provider account (Resend's free tier is a good fit). **Ask the
@@ -919,3 +933,12 @@ Add one line per finished step: date, step, commit, notes.
   created Nikki's local admin account (`nikkitheawsome`). Logged in and
   reached the dashboard in the built-in browser; lint, typecheck, 293 unit
   tests and build pass.
+- 2026-12-09 — 5.7 design refresh (see the step). New pure helpers
+  `calendarLinks.ts` and `contactLink.ts` with tests. The site-wide
+  `loading.tsx` moved into a `(home)` route group with the home page: as a
+  root boundary it wrapped every page in Suspense, and React outlined large
+  pages (the new About) into a second streamed chunk that no-JS visitors
+  never saw. Browser checks updated for the new copy and menu ("Book now" is
+  the last menu item; the About heading changed; the booking check scopes
+  "Games" to the form). Smooth scrolling was tried and removed (it made
+  clicks after "Plan your party" flaky).

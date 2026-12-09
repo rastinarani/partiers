@@ -49,6 +49,14 @@
   --color-success-soft: var(--success-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+}
+
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 body {
@@ -72,6 +80,21 @@ body {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* Faint dot grid for hero backgrounds. */
+.bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
+}
+
+.float-gentle {
+  animation: float-gentle 6s ease-in-out infinite;
 }
 
 /* Soft blurred color blobs used behind hero sections for a bit of fun

@@ -53,7 +53,7 @@ export default function ReviewForm() {
   }
 
   return (
-    <Card id="leave-review" className="scroll-mt-6 p-6">
+    <Card id="leave-review" className="scroll-mt-24 p-6">
       <form onSubmit={handleSubmit}>
         <PublicFormProtection protection={protection} />
         <h2 className="mb-4 text-lg font-semibold">Leave a review</h2>

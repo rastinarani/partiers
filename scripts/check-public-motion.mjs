@@ -50,6 +50,11 @@ try {
     });
     await page.goto(`${baseURL}/about`);
     await page.waitForLoadState("networkidle");
+    // On a cold dev server the entrance can start just after networkidle,
+    // so give it a moment (in reduced mode this also proves nothing moves).
+    await page
+      .waitForFunction(() => window.motionSeen, null, { timeout: 2000 })
+      .catch(() => {});
     assert.equal(
       await page.evaluate(() => window.motionSeen),
       reducedMotion === "no-preference",
@@ -143,7 +148,7 @@ try {
   const page = await noJs.newPage();
   await page.goto(`${baseURL}/about`);
   assert.equal(
-    await page.getByRole("heading", { name: "About Us" }).isVisible(),
+    await page.getByRole("heading", { name: "Two friends, a lot of fun" }).isVisible(),
     true,
   );
   assert.equal(

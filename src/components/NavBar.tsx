@@ -11,13 +11,13 @@ export default async function NavBar() {
   const user = userId ? await getUserById(userId) : null;
 
   return (
-    <header className="border-b border-card-border bg-card">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+    <header className="sticky top-0 z-40 border-b border-card-border/70 bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/70">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-1.5 text-base font-semibold tracking-tight sm:gap-2 sm:text-lg"
+          className="font-display flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary text-white sm:h-8 sm:w-8">
+          <span className="flex h-8 w-8 shrink-0 -rotate-6 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-sm shadow-primary/30">
             &#127882;
           </span>
           Partiers

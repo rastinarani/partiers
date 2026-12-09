@@ -345,7 +345,7 @@ function BookingWizard({
             id="booking-step-title"
             ref={heading}
             tabIndex={-1}
-            className="mt-1 scroll-mt-6 rounded-lg text-2xl font-semibold"
+            className="mt-1 scroll-mt-24 rounded-lg text-2xl font-semibold"
           >
             {STEPS[step]}
           </h2>

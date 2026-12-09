@@ -1,6 +1,7 @@
 import { verifyAdminSessionToken } from "@/lib/sessions";
 import { privateMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { contactHref } from "@/lib/contactLink";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ADMIN_COOKIE_NAME } from "@/lib/auth";
@@ -71,7 +72,15 @@ export default async function BookingDetailPage({
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-muted">{label}</dt>
-              <dd className="mt-1 break-words font-medium">{value}</dd>
+              <dd className="mt-1 break-words font-medium">
+                {label === "Contact" && contactHref(value) ? (
+                  <a href={contactHref(value)!} className="text-primary underline underline-offset-4">
+                    {value}
+                  </a>
+                ) : (
+                  value
+                )}
+              </dd>
             </div>
           ))}
         </dl>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatTimeRange } from "@/lib/schedule";
 import EventDetails from "./EventDetails";
 import type { Booking } from "@/lib/types";
+import AddToCalendar from "./AddToCalendar";
 import CancelBookingButton from "./CancelBookingButton";
 import { buttonClasses, Card, StatusBadge } from "./ui";
 
@@ -97,7 +98,12 @@ function BookingSection({
                 </div>
                 <StatusBadge status={b.status} />
                 {cancellable && (b.status === "pending" || b.status === "confirmed") && (
-                  <div className="w-full border-t border-card-border pt-3">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-card-border pt-3">
+                    {b.status === "confirmed" ? (
+                      <AddToCalendar booking={b} compact />
+                    ) : (
+                      <p className="text-xs text-muted">Add it to your calendar once it’s confirmed.</p>
+                    )}
                     <CancelBookingButton bookingId={b._id} />
                   </div>
                 )}

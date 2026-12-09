@@ -83,8 +83,9 @@ export default function HideRecordButton({
         </div>
       ) : (
         <Button
-          variant="danger"
+          variant="secondary"
           size="xs"
+          className="text-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
           disabled={disabled}
           onClick={() => setConfirming(true)}
         >

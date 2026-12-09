@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import LoginLink from "./LoginLink";
 import { useReducedMotionSetting } from "./motion/MotionProvider";
-import { Button } from "./ui";
+import { Button, buttonClasses } from "./ui";
 
 const links = [
-  { href: "/", label: "Book Us" },
+  { href: "/", label: "Home" },
   { href: "/reviews", label: "Reviews" },
   { href: "/about", label: "About" },
 ];
@@ -41,11 +41,11 @@ export default function Navigation({ userName }: { userName?: string }) {
 
   function navigationLinks(mobile = false) {
     const linkClass = mobile
-      ? "block rounded-xl px-4 py-3 hover:bg-primary-soft hover:text-primary"
-      : "rounded-lg px-1 py-2 hover:text-foreground";
+      ? "block rounded-xl px-4 py-3 hover:bg-primary-soft hover:text-primary aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
+      : "rounded-full px-3 py-2 transition-colors hover:bg-primary-soft/60 hover:text-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary";
     const accountClass = mobile
-      ? "block rounded-xl bg-primary-soft px-4 py-3 text-primary break-words"
-      : "max-w-40 truncate rounded-full bg-primary-soft px-3 py-2 text-primary hover:text-primary-hover";
+      ? "block rounded-xl border border-card-border px-4 py-3 text-primary break-words"
+      : "max-w-40 truncate rounded-full border border-card-border px-3 py-2 text-foreground transition-colors hover:border-primary/40 hover:text-primary";
     return <>
       {links.map(({ href, label }) => (
         <Link key={href} href={href} className={linkClass} onClick={close}
@@ -60,11 +60,15 @@ export default function Navigation({ userName }: { userName?: string }) {
           Hi, {userName.split(" ")[0]}
         </Link>
       ) : <LoginLink className={accountClass} onClick={close} />}
+      <Link href="/#booking" onClick={close}
+        className={buttonClasses({ size: "sm", className: mobile ? "mt-2 block rounded-xl! px-4! py-3! text-center text-base!" : "rounded-full! px-4! py-2!" })}>
+        Book now
+      </Link>
     </>;
   }
 
   return <>
-    <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-5 text-sm font-medium text-muted sm:flex">
+    <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-1.5 text-sm font-medium text-muted sm:flex">
       {navigationLinks()}
     </nav>
     <Button variant="secondary" className="flex min-h-11 items-center gap-2 sm:hidden"

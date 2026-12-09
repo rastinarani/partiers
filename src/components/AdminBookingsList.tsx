@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { splitUpcomingAndPast } from "@/lib/bookingDates";
 import { formatTimeRange } from "@/lib/schedule";
 import EventDetails from "./EventDetails";
+import { contactHref } from "@/lib/contactLink";
 import HideRecordButton from "./HideRecordButton";
 import type { Booking, BookingStatus } from "@/lib/types";
 import { Button, Card, Input, Label, StatusBadge } from "./ui";
@@ -193,7 +194,13 @@ export default function AdminBookingsList({
                     <div>
                       <p className="font-semibold">
                         {b.parentName} &middot;{" "}
-                        <span className="text-muted">{b.contact}</span>
+                        {contactHref(b.contact) ? (
+                          <a href={contactHref(b.contact)!} className="text-primary underline-offset-4 hover:underline">
+                            {b.contact}
+                          </a>
+                        ) : (
+                          <span className="text-muted">{b.contact}</span>
+                        )}
                         {b.referenceCode && (
                           <span className="ml-2 rounded-md bg-primary-soft px-1.5 py-0.5 font-mono text-xs text-primary">
                             {b.referenceCode}
@@ -266,17 +273,21 @@ export default function AdminBookingsList({
                       </Button>
                     </div>
                   )}
-                  <HideRecordButton
-                    id={b._id}
-                    kind="booking"
-                    disabled={isPending}
-                  />
-                  <Link
-                    href={`/admin/bookings/${b._id}`}
-                    className="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-4"
-                  >
-                    View booking details
-                  </Link>
+                  <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-card-border pt-3">
+                    <Link
+                      href={`/admin/bookings/${b._id}`}
+                      className="mt-1.5 text-sm font-medium text-primary underline underline-offset-4"
+                    >
+                      View booking details
+                    </Link>
+                    <div className="[&>div]:mt-0">
+                      <HideRecordButton
+                        id={b._id}
+                        kind="booking"
+                        disabled={isPending}
+                      />
+                    </div>
+                  </div>
                 </Card>
               ))}
             </section>

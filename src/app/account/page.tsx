@@ -9,8 +9,10 @@ import { getUserById } from "@/lib/users";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
 import LogoutButton from "@/components/LogoutButton";
 import MyBookings from "@/components/MyBookings";
+import NextEventCard from "@/components/NextEventCard";
 import ProfileForm from "@/components/ProfileForm";
-import { Card } from "@/components/ui";
+import Link from "next/link";
+import { buttonClasses, Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +34,16 @@ export default async function AccountPage() {
 
   // Query by the id from the verified session, never by anything the browser sends.
   const bookings = await getBookingsForUser(user.id);
-  const { upcoming, past } = splitUpcomingAndPast(bookings, todayString());
+  const today = todayString();
+  const { upcoming, past } = splitUpcomingAndPast(bookings, today);
+  const active = upcoming.filter((b) => b.status === "confirmed" || b.status === "pending");
+  const nextEvent = active.find((b) => b.status === "confirmed") ?? active[0];
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto max-w-4xl space-y-10 px-6 py-12">
       <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary">
+          <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-xl font-bold text-white">
             {user.name
               .split(" ")
               .map((w) => w[0])
@@ -47,27 +52,38 @@ export default async function AccountPage() {
               .toUpperCase()}
           </div>
           <div>
-            <h1 className="text-xl font-semibold">
+            <h1 className="text-2xl font-bold">
               Hi, {user.name}! &#127881;
             </h1>
             <p className="mt-1 text-sm text-muted">{user.email}</p>
           </div>
         </div>
-        <LogoutButton endpoint="/api/auth/logout" redirectTo="/login" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/#booking" className={buttonClasses({ size: "sm" })}>
+            New booking
+          </Link>
+          <LogoutButton endpoint="/api/auth/logout" redirectTo="/login" />
+        </div>
       </Card>
 
-      <h2 className="mt-10 mb-4 text-2xl font-bold tracking-tight">
-        My bookings
-      </h2>
-      <MyBookings upcoming={upcoming} past={past} />
+      {nextEvent && <NextEventCard booking={nextEvent} today={today} />}
 
-      <h2 className="mt-12 mb-4 text-2xl font-bold tracking-tight">
-        Account settings
-      </h2>
-      <div className="grid gap-6 md:grid-cols-2 md:items-start">
+      <section aria-labelledby="my-bookings-title">
+        <h2 id="my-bookings-title" className="mb-4 text-2xl font-bold">
+          My bookings
+        </h2>
+        <MyBookings upcoming={upcoming} past={past} />
+      </section>
+
+      <section aria-labelledby="settings-title">
+        <h2 id="settings-title" className="mb-4 text-2xl font-bold">
+          Account settings
+        </h2>
+        <div className="grid gap-6 md:grid-cols-2 md:items-start">
         <ProfileForm initialName={user.name} initialPhone={user.phone} />
         <ChangePasswordForm />
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

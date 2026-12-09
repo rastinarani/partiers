@@ -69,7 +69,7 @@ try {
   );
   await page.getByLabel("What kind of event?").selectOption("birthday");
   await page.getByLabel("Address or general area").fill("Temporary test park");
-  await page.getByText("Games", { exact: true }).click();
+  await page.locator("form").getByText("Games", { exact: true }).click();
   await page
     .getByLabel("Anything we should know?", { exact: false })
     .fill("Test party theme");

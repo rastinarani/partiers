@@ -32,7 +32,7 @@ try {
     await expect(dialog).toBeVisible();
     await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(dialog.getByRole("link", { name: "Log in" })).toBeFocused();
+    await expect(dialog.getByRole("link", { name: "Book now" })).toBeFocused();
     for (let index = 0; index < 7; index++) {
       await page.keyboard.press("Tab");
       assert.equal(await dialog.evaluate((element) => element.contains(document.activeElement)), true, "Focus stays in the menu");

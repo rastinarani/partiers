@@ -15,45 +15,75 @@ export const metadata = publicMetadata(
   "/reviews",
 );
 
+function formatMonth(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
 export default async function ReviewsPage() {
   const reviews = await getApprovedReviews();
+  const average = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <FadeIn>
-        <h1 className="text-3xl font-bold tracking-tight">
+    <div className="mx-auto max-w-6xl px-6 py-14">
+      <FadeIn className="max-w-2xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Reviews</p>
+        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
           What families are saying
         </h1>
-        <p className="mt-2 text-muted">
+        <p className="mt-3 text-lg text-muted">
           Real reviews from families we&rsquo;ve entertained for.
         </p>
       </FadeIn>
 
-      <div className="mt-8 space-y-4">
-        {reviews.length === 0 && (
-          <EmptyState
-            title="The first story is still to come"
-            description="Have we helped with your event? Share your experience below. Reviews appear after approval."
-            href="#leave-review"
-            action="Leave a review"
-          />
-        )}
-
-        <StaggerChildren className="space-y-4">
-          {reviews.map((review) => (
-            <Card key={review._id} className="p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold">{review.name}</p>
-                <StarRating value={review.rating} readOnly size="sm" />
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-4">
+          {reviews.length > 0 && (
+            <Card flat className="flex flex-wrap items-center gap-5 bg-gradient-to-br from-primary-soft to-secondary-soft p-6">
+              <p className="font-display text-5xl font-extrabold">{average.toFixed(1)}</p>
+              <div>
+                <StarRating value={Math.round(average)} readOnly />
+                <p className="mt-1 text-sm text-muted">
+                  Average from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                </p>
               </div>
-              <p className="mt-2 text-sm text-muted">{review.comment}</p>
             </Card>
-          ))}
-        </StaggerChildren>
-      </div>
+          )}
 
-      <div className="mt-10">
-        <ReviewForm />
+          {reviews.length === 0 && (
+            <EmptyState
+              title="The first story is still to come"
+              description="Have we helped with your event? Share your experience. Reviews appear after approval."
+              href="#leave-review"
+              action="Leave a review"
+            />
+          )}
+
+          <StaggerChildren className="space-y-4">
+            {reviews.map((review) => (
+              <Card key={review._id} className="p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft font-bold text-primary">
+                      {review.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                      <p className="font-semibold">{review.name}</p>
+                      <p className="text-xs text-muted">{formatMonth(review.createdAt)}</p>
+                    </div>
+                  </div>
+                  <StarRating value={review.rating} readOnly size="sm" />
+                </div>
+                <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{review.comment}</p>
+              </Card>
+            ))}
+          </StaggerChildren>
+        </div>
+
+        <div className="lg:sticky lg:top-24">
+          <ReviewForm />
+        </div>
       </div>
     </div>
   );
