@@ -9,7 +9,7 @@ import { Button, FormError, Input, Label } from "@/components/ui";
 export default function AdminLoginPage() {
   const protection = usePublicFormProtection("login");
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -23,14 +23,14 @@ export default function AdminLoginPage() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, ...protection.payload(e.currentTarget) }),
+      body: JSON.stringify({ email: username, password, ...protection.payload(e.currentTarget) }),
     });
 
     if (!res.ok) {
       if (res.status === 400) protection.retry();
       setSubmitting(false);
       const data = await res.json().catch(() => ({}));
-      setError(data.error || "Incorrect email or password.");
+      setError(data.error || "Incorrect username or password.");
       return;
     }
 
@@ -44,14 +44,17 @@ export default function AdminLoginPage() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <PublicFormProtection protection={protection} />
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="username">Username</Label>
           <Input
-            id="email"
-            type="email"
+            id="username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             autoFocus
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
           />
         </div>
 

@@ -55,8 +55,8 @@ Local MongoDB runs as a Homebrew service:
 
 ## Rules
 
-- **Do not create admin accounts or choose admin credentials.** The owner will
-  decide those later. The admin login page and `npm run create-admin` already
+- **Do not create, change or delete admin accounts unless the owner asks.**
+  Nikki's admin account (username `nikkitheawsome`) exists locally. The admin login page and `npm run create-admin` already
   exist; leave them as they are unless a roadmap step says otherwise. Never add
   a public admin signup page.
 - Every admin or account API route must check the session cookie itself

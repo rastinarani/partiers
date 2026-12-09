@@ -4,7 +4,9 @@
 // script wherever your production DB is reachable from) instead.
 //
 // Usage:
-//   npm run create-admin -- "Full Name" you@example.com "a real password"
+//   npm run create-admin -- "Full Name" username "a real password"
+//
+// The username can be a plain name or an email address.
 //
 // Reads MONGODB_URI / MONGODB_DB from .env.local when it exists. Values
 // already set in the shell win, so you can point it at production with:
@@ -21,7 +23,7 @@ if (existsSync(".env.local")) {
 const [, , name, email, password] = process.argv;
 
 if (!name || !email || !password) {
-  console.error('Usage: npm run create-admin -- "Full Name" you@example.com "password"');
+  console.error('Usage: npm run create-admin -- "Full Name" username "password"');
   process.exit(1);
 }
 
@@ -49,7 +51,7 @@ try {
 
   const existing = await db.collection("admins").findOne({ email: normalizedEmail });
   if (existing) {
-    console.error(`An admin with email ${normalizedEmail} already exists.`);
+    console.error(`An admin with username ${normalizedEmail} already exists.`);
     process.exit(1);
   }
 

@@ -183,13 +183,15 @@ not set up yet** — see 3.4.
 - **Done when:** deleted items disappear everywhere but remain in the
   database with a `deletedAt` date.
 
-### ⏸ 3.4 Admin credentials (deferred)
+### [x] 3.4 Admin credentials
 
-- Do **not** create admin accounts or pick credentials. The owner will
-  provide the emails and passwords later and create the accounts with
-  `npm run create-admin` (or ask Claude to run it).
-- Until then, test admin features locally with a throwaway admin, and delete
-  it when finished.
+- Admins log in with a **username** (a plain name or an email address) and a
+  password.
+- Nikki's admin account exists in the **local** database (username
+  `nikkitheawsome`; the owner chose the password, which is not written down
+  here). Don't create or change admin accounts without the owner asking.
+- Still to do: create the same account in the live database (step 8.2), and
+  consider a stronger password before going live.
 
 ---
 
@@ -357,11 +359,11 @@ Do not create an account, invent a key or change production.
   redeploy.
 - **Done when:** `partiers.vercel.app/reviews` loads.
 
-### ⏸ 8.2 Create the real admin accounts
+### [ ] 8.2 Create the real admin accounts
 
-- Only once the owner has chosen the credentials (see 3.4). Run
-  `MONGODB_URI="<atlas line>" npm run create-admin -- "Name" email "password"`
-  from the owner's terminal.
+- After 8.1 works, create Nikki's account in the live database from the
+  owner's terminal:
+  `MONGODB_URI="<atlas line>" npm run create-admin -- "Nikki Mazloomi" nikkitheawsome "<password>"`
 
 ### [ ] 8.3 Final checks
 
@@ -913,3 +915,7 @@ Add one line per finished step: date, step, commit, notes.
   Verified via curl: auth, bad input, idempotent block, reason not leaked
   to the home page, unblock re-enables booking. Browser click-through for
   all of Phase 1.5–2 skipped (Chrome extension not responding).
+- 2026-12-09 — 3.4: admin login now takes a username instead of an email;
+  created Nikki's local admin account (`nikkitheawsome`). Logged in and
+  reached the dashboard in the built-in browser; lint, typecheck, 293 unit
+  tests and build pass.

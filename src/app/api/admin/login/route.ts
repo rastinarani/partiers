@@ -13,12 +13,12 @@ export async function POST(request: Request) {
   const input = validateLoginInput(body);
 
   if (!input) {
-    return NextResponse.json({ error: "Please enter your email and password." }, { status: 400 });
+    return NextResponse.json({ error: "Please enter your username and password." }, { status: 400 });
   }
 
   const authenticated = await verifyAdminCredentials(input.email, input.password);
   if (!authenticated) {
-    return NextResponse.json({ error: "Incorrect email or password." }, { status: 401 });
+    return NextResponse.json({ error: "Incorrect username or password." }, { status: 401 });
   }
 
   const { admin, token } = authenticated;

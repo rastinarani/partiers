@@ -21,7 +21,7 @@ async function api(context, path, method, data) {
 }
 async function login(page, path, address) {
   await page.goto(`${base}${path}`);
-  await page.getByLabel('Email', {exact:true}).fill(address);
+  await page.getByLabel(path.startsWith('/admin') ? 'Username' : 'Email', {exact:true}).fill(address);
   await page.getByLabel('Password', {exact:true}).fill(password);
   const response = page.waitForResponse(r => r.url().endsWith(path.startsWith('/admin') ? '/api/admin/login' : '/api/auth/login') && r.request().method() === 'POST');
   await page.getByRole('button',{name:'Log in',exact:true}).click();
