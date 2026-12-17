@@ -3,7 +3,7 @@ import type { Review } from "@/lib/types";
 import StarRating from "./StarRating";
 import FadeIn from "./motion/FadeIn";
 import { ACTIVITIES, type Activity } from "@/lib/eventOptions";
-import { ActivityDot, buttonClasses, Card, Icon, type IconName } from "./ui";
+import { ActivityDot, buttonClasses, Card, Icon, Portrait, type IconName } from "./ui";
 
 const services: { icon: IconName; title: string; detail: string; activities: Activity[] }[] = [
   {
@@ -139,8 +139,8 @@ export function HowBookingWorks() {
 
 export function HomeTeam() {
   const people = [
-    { initials: "NM", name: "Nikki", tint: "bg-foreground text-card", line: "Scavenger hunts, crafts and group games" },
-    { initials: "MG", name: "Manna", tint: "bg-raised text-foreground", line: "Face painting, balloons and party themes" },
+    { who: "nikki" as const, name: "Nikki", line: "Scavenger hunts, crafts and group games" },
+    { who: "manna" as const, name: "Manna", line: "Face painting, balloons and party themes" },
   ];
   return (
     <section aria-labelledby="team-title" className="grid items-center gap-10 md:grid-cols-2">
@@ -153,9 +153,7 @@ export function HomeTeam() {
       <div className="space-y-3">
         {people.map((person) => (
           <Card key={person.name} className="flex items-center gap-4 p-4">
-            <span aria-hidden="true" className={`font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-lg font-medium ${person.tint}`}>
-              {person.initials}
-            </span>
+            <Portrait who={person.who} className="h-14 w-14" />
             <div>
               <p className="font-display text-lg font-medium">{person.name}</p>
               <p className="text-sm text-muted">{person.line}</p>

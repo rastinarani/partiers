@@ -7,13 +7,12 @@ import { publicMetadata } from "@/lib/seo";
 // and drop the image file in the `public/photos/` folder.
 
 import FadeIn from "@/components/motion/FadeIn";
-import { buttonClasses, Card, Icon, type IconName } from "@/components/ui";
+import { buttonClasses, Card, Icon, Portrait, type IconName } from "@/components/ui";
 
 const team = [
   {
     name: "Nikki Mazloomi",
-    initials: "NM",
-    tint: "bg-foreground text-card",
+    who: "nikki" as const,
     role: "Games & adventures",
     bio: "Hi, I'm Nikki! I've spent years entertaining cousins and family friends' kids, and I've picked up a few tricks for keeping even the trickiest crowd having fun — from surprise scavenger hunts to games that somehow never get old. I'm all about high energy, easy laughs, and making sure every kid feels included.",
     ages: "Ages 3–10",
@@ -21,8 +20,7 @@ const team = [
   },
   {
     name: "Manna Ghahremani",
-    initials: "MG",
-    tint: "bg-raised text-foreground",
+    who: "manna" as const,
     role: "Creative & party themes",
     bio: "Hey, I'm Manna! Give me a group of kids and I'll have a game running in five minutes flat. I love face painting, balloon animals, and coming up with new party themes — my goal is always to leave a party more fun than I found it.",
     ages: "Ages 5–12",
@@ -62,9 +60,7 @@ export default function AboutPage() {
             <Card className="h-full">
               <div className="p-6">
                 {/* Photo placeholder — replace with a real photo, see comment above */}
-                <div className={`font-display flex h-20 w-20 items-center justify-center rounded-xl text-2xl font-medium ${person.tint}`}>
-                  {person.initials}
-                </div>
+                <Portrait who={person.who} className="h-24 w-24" />
                 <h2 className="mt-5 text-2xl">{person.name}</h2>
                 <p className="text-sm text-muted">{person.role} · {person.ages}</p>
                 <p className="mt-3 leading-relaxed text-muted">{person.bio}</p>

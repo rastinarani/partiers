@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FadeIn from "./motion/FadeIn";
-import { ActivityDot, buttonClasses } from "./ui";
+import { ActivityDot, buttonClasses, Portrait } from "./ui";
 
 const promises = ["No payment to request", "Ages 3–12", "Metro Vancouver"];
 
@@ -68,8 +68,8 @@ export default function HomeHero() {
               </ul>
               <div className="mt-6 flex items-center gap-3 text-sm text-muted">
                 <span className="flex -space-x-1">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-foreground text-[11px] font-medium text-card">NM</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-raised text-[11px] font-medium text-foreground">MG</span>
+                  <Portrait who="nikki" className="h-9 w-9 rounded-full! border-2 border-card" />
+                  <Portrait who="manna" className="h-9 w-9 rounded-full! border-2 border-card" />
                 </span>
                 Nikki and Manna are on it
               </div>
