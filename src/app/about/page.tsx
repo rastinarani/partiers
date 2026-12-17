@@ -45,8 +45,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-14">
       <FadeIn className="mx-auto max-w-2xl text-center">
-        <p className="text-base text-muted">About us</p>
-        <h1 className="mt-2 text-4xl sm:text-5xl">Two friends, a lot of fun</h1>
+        <h1 className="text-4xl sm:text-5xl">Two friends, a lot of fun</h1>
         <p className="mt-4 text-lg text-muted">
           We&rsquo;re two friends who love turning parties and get-togethers
           into something kids actually remember. Here&rsquo;s a bit about us.

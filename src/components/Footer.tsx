@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_EMAIL } from "@/lib/siteContact";
 import { LogoMark } from "./ui";
 
 export default function Footer() {
@@ -16,8 +17,8 @@ export default function Footer() {
         <div>
           <h2 className="mb-3 font-medium text-foreground">Questions before you book</h2>
           <p className="mb-1">Send us a note.</p>
-          <a href="mailto:nikkitheawsome@gmail.com" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 break-all hover:text-primary-hover">
-            nikkitheawsome@gmail.com
+          <a href={`mailto:${SITE_EMAIL}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 break-all hover:text-primary-hover">
+            {SITE_EMAIL}
           </a>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-col items-start gap-0.5">

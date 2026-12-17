@@ -44,7 +44,7 @@ export default function ReviewForm() {
     return (
       <Card className="p-6 text-center" role="status" tabIndex={-1}
         ref={(element) => { element?.focus(); }}>
-        <p className="font-medium">Thanks for the review</p>
+        <p className="text-xl font-medium">Thank you for your review</p>
         <p className="mt-1 text-base text-muted">
           It&rsquo;ll show up here once we&rsquo;ve approved it.
         </p>
@@ -55,29 +55,32 @@ export default function ReviewForm() {
   return (
     <Card id="leave-review" className="scroll-mt-24 p-4 sm:p-6">
       <form onSubmit={handleSubmit}>
+        <h2 className="mb-2 text-2xl font-medium">Leave a review</h2>
         <PublicFormProtection protection={protection} />
-        <h2 className="mb-4 text-lg font-medium">Leave a review</h2>
+        <div className="mb-4" />
 
         <div className="space-y-4">
           <div>
             <Label htmlFor="review-name">Your name</Label>
+            <p id="review-name-hint" className="-mt-1 mb-2 text-base text-muted">A first name is fine. It shows with your review.</p>
             <Input
+              aria-describedby="review-name-hint"
+              autoComplete="given-name"
               id="review-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Jamie Smith"
             />
           </div>
 
           <div>
-            <p className="mb-1 text-base font-medium">Rating</p>
+            <p className="mb-1 text-base font-semibold">Your rating</p>
             <StarRating value={rating} onChange={setRating} />
           </div>
 
           <div>
-            <Label htmlFor="review-comment">Comment</Label>
+            <Label htmlFor="review-comment">How did the party go?</Label>
             <Textarea
               id="review-comment"
               required
@@ -85,14 +88,13 @@ export default function ReviewForm() {
               maxLength={1000}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="How did it go?"
             />
           </div>
 
           {status === "error" && <FormError>{errorMessage}</FormError>}
 
           <Button type="submit" variant="ink" disabled={status === "submitting" || !protection.ready}>
-            {status === "submitting" ? "Submitting..." : "Submit review"}
+            {status === "submitting" ? "Sending…" : "Send my review"}
           </Button>
         </div>
       </form>

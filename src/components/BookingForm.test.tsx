@@ -169,3 +169,14 @@ it("asks before clearing a draft", async () => {
   await user.click(screen.getByRole("button", { name: "No, keep it" }));
   expect(screen.getByDisplayValue("Test park")).toBeDefined();
 });
+
+it("says the day is unavailable, not 'pick a time', when the chosen day gets blocked", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ taken: [], blocked: true }) }));
+  draftAt(1, { time: "" });
+  const user = userEvent.setup();
+  render(<BookingForm />);
+  await screen.findByRole("button", { name: "Pick another day" });
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getAllByText(/not available that day/).length).toBeGreaterThan(1);
+  expect(screen.queryByText("Please pick a start time.")).toBeNull();
+});

@@ -72,14 +72,14 @@ try {
   await page.route("**/api/form-token?form=review", (route) => route.fulfill({ status: 503, json: { error: "Temporary failure" } }));
   await page.goto(`${baseURL}/reviews`);
   await page.getByLabel("Your name", { exact: true }).fill("Retained reviewer");
-  await page.getByLabel("Comment").fill("Keep my writing while retrying.");
-  await expect(page.getByRole("button", { name: "Submit review" })).toBeDisabled();
+  await page.getByLabel("How did the party go?").fill("Keep my writing while retrying.");
+  await expect(page.getByRole("button", { name: "Send my review" })).toBeDisabled();
   await expect(page.locator("#leave-review").getByRole("alert")).toContainText("Your details are still here");
   await page.unroute("**/api/form-token?form=review");
   await page.getByRole("button", { name: "Retry loading form" }).click();
   await expect(page.getByLabel("Your name", { exact: true })).toBeFocused();
-  await expect(page.getByRole("button", { name: "Submit review" })).toBeEnabled({ timeout: 15000 });
-  await expect(page.getByLabel("Comment")).toHaveValue("Keep my writing while retrying.");
+  await expect(page.getByRole("button", { name: "Send my review" })).toBeEnabled({ timeout: 15000 });
+  await expect(page.getByLabel("How did the party go?")).toHaveValue("Keep my writing while retrying.");
   await context.close();
   console.log("PASS: instant/honeypot/tampered submissions rejected generically on all five endpoints; legitimate booking/review saved once without guard fields; no accounts created; hidden non-keyboard field, 360px layout and failed-load retry retain text/focus.");
 } finally {

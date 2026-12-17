@@ -265,10 +265,19 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
           ))}
         </div>
       ) : (
-        <Card flat className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-muted">Have we helped with your event? We’d love to hear how it went.</p>
-          <Link href="/reviews" className={buttonClasses({ variant: "secondary", className: "shrink-0" })}>
-            Share your experience
+        <Card flat className="flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+          <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+            <Portrait who="nikki" className="h-16 w-16 rounded-full! border-2 border-card" />
+            <Portrait who="manna" className="h-16 w-16 rounded-full! border-2 border-card" />
+          </span>
+          <div className="flex-1">
+            <h3 className="text-2xl">No reviews yet</h3>
+            <p className="mt-1 text-lg text-muted">
+              This space is waiting for its first story. If we’ve run a party for you, we’d love to hear how it went.
+            </p>
+          </div>
+          <Link href="/reviews#leave-review" className={buttonClasses({ variant: "secondary", className: "shrink-0" })}>
+            Write the first review
           </Link>
         </Card>
       )}

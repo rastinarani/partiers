@@ -32,7 +32,7 @@ try {
     await expect(dialog).toBeVisible();
     await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(dialog.getByRole("link", { name: "Book now" })).toBeFocused();
+    await expect(dialog.getByRole("link", { name: "Book a party" })).toBeFocused();
     for (let index = 0; index < 7; index++) {
       await page.keyboard.press("Tab");
       assert.equal(await dialog.evaluate((element) => element.contains(document.activeElement)), true, "Focus stays in the menu");
@@ -78,7 +78,7 @@ try {
     }
     const footer = page.getByRole("contentinfo");
     await expect(footer).toContainText("Serving Metro Vancouver");
-    await expect(footer.getByRole("link", { name: "nikkitheawsome@gmail.com" })).toHaveAttribute("href", "mailto:nikkitheawsome@gmail.com");
+    await expect(footer.getByRole("link", { name: "nikkitheawesome@gmail.com" })).toHaveAttribute("href", "mailto:nikkitheawesome@gmail.com");
     assert.deepEqual(errors, []);
     await context.close();
   }

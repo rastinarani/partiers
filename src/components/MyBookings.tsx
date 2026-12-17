@@ -71,7 +71,7 @@ function BookingSection({
         <Card flat className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-base text-muted">{emptyText}</p>
           <Link href="/" className={buttonClasses({ size: "sm" })}>
-            Book now
+            Book a party
           </Link>
         </Card>
       ) : (

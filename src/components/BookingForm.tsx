@@ -232,10 +232,12 @@ function BookingWizard({
     const errors = bookingFieldErrors(checkStep, draft, todayString());
     if (checkStep === 0 && !errors.date && dateBlocked)
       errors.date = "Sorry, we’re not available that day. Please pick another day.";
-    if (checkStep === 1 && !errors.time) {
-      if (status === "checking") errors.time = "Still checking which times are free. Please wait a moment.";
+    if (checkStep === 1) {
+      // The day's availability explains more than "pick a time" does, so it wins.
+      if (status === "blocked") errors.time = "Sorry, we’re not available that day. Please pick another day.";
       else if (status === "failed") errors.time = "We couldn’t check which times are free. Please press Try again.";
-      else if (timeUnavailable) errors.time = "That time is taken now. Please pick another time or a shorter party.";
+      else if (status === "checking") errors.time = "Still checking which times are free. Please wait a moment.";
+      else if (!errors.time && timeUnavailable) errors.time = "That time is taken now. Please pick another time or a shorter party.";
     }
     return errors;
   }

@@ -6,7 +6,7 @@ import type { Review } from "@/lib/types";
 describe("home testimonials", () => {
   it("invites a real review when none are approved, without inventing a rating", () => {
     const html = renderToStaticMarkup(<HomeTestimonials reviews={[]} />);
-    expect(html).toContain("Share your experience");
+    expect(html).toContain("Write the first review");
     expect(html).not.toContain("out of 5 stars");
   });
   it("keeps the preview to three actual reviews", () => {

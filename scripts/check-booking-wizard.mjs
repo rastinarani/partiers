@@ -41,8 +41,8 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(baseURL);
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText(
-    "choose an available date",
+  await expect(page.locator("form")).toContainText(
+    "pick a day on the calendar",
   );
   await page.getByRole("button", { name: "Next month" }).click();
   await page
@@ -51,62 +51,60 @@ try {
     .click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Time", exact: true }),
+    page.getByRole("heading", { name: "Pick a time", exact: true }),
   ).toBeFocused();
-  await expect(page.getByLabel("Start time")).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /^12:00 PM/ })).toBeEnabled();
   assert.equal(
-    await page
-      .getByLabel("Start time")
-      .locator('option[value="10:00"]')
-      .isDisabled(),
+    await page.getByRole("radio", { name: /^10:00 AM/ }).isDisabled(),
     true,
   );
-  await page.getByLabel("Start time").selectOption("12:00");
+  await page.locator("form").getByText("12:00 PM", { exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText(
-    "kind of event",
+  await expect(page.locator("form")).toContainText(
+    "kind of party",
   );
-  await page.getByLabel("What kind of event?").selectOption("birthday");
-  await page.getByLabel("Address or general area").fill("Temporary test park");
+  await page.locator("form").getByText("Birthday party", { exact: true }).click();
+  await page.getByLabel("Where is the party?").fill("Temporary test park");
   await page.locator("form").getByText("Games", { exact: true }).click();
   await page
-    .getByLabel("Anything we should know?", { exact: false })
+    .getByLabel("Anything else we should know?", { exact: false })
     .fill("Test party theme");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText(
-    "your name",
+  await expect(page.locator("form")).toContainText(
+    "enter your name",
   );
   await page.getByLabel("Your name", { exact: true }).fill("Wizard check");
-  await page.getByLabel("Phone or email").fill(contact);
-  await page.getByLabel("Child's name", { exact: true }).fill("Sample child");
-  await page.getByLabel("Child's age", { exact: true }).fill("18");
+  await page.locator("form").getByText("Email", { exact: true }).click();
+  await page.getByLabel("Email address").fill(contact);
+  await page.getByLabel("Child’s name", { exact: true }).fill("Sample child");
+  await page.getByLabel("Child’s age", { exact: true }).fill("18");
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText(
+  await expect(page.locator("form")).toContainText(
     "0 to 17",
   );
-  await page.getByLabel("Child's age", { exact: true }).fill("0");
-  await page.getByLabel("Number of children").fill("50");
+  await page.getByLabel("Child’s age", { exact: true }).fill("0");
+  await page.getByLabel("How many children in all?").fill("50");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Review & send", exact: true }),
+    page.getByRole("heading", { name: "Check and send", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("dl")).toContainText(contact);
-  await expect(page.locator("dl")).toContainText("Test party theme");
+  await expect(page.locator("form")).toContainText(contact);
+  await expect(page.locator("form")).toContainText("Test party theme");
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Review & send", exact: true }),
+    page.getByRole("heading", { name: "Check and send", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("dl")).toContainText(
-    "Sample child (0) · 50 children",
+  await expect(page.locator("form")).toContainText(
+    "For Sample child, age 0, with 50 children in all",
   );
-  await page.getByRole("button", { name: "Edit your info" }).click();
+  await page.getByRole("button", { name: "Edit your details" }).click();
   await expect(page.getByLabel("Your name", { exact: true })).toHaveValue(
     "Wizard check",
   );
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByLabel("Address or general area")).toHaveValue(
+  await expect(page.getByLabel("Where is the party?")).toHaveValue(
     "Temporary test park",
   );
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -115,11 +113,11 @@ try {
   await page.route("**/api/bookings", (route) =>
     route.fulfill({ status: 500, json: { error: "Temporary test failure" } }),
   );
-  await page.getByRole("button", { name: "Send booking request" }).click();
+  await page.getByRole("button", { name: "Send my request" }).click();
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Temporary test failure",
   );
-  await expect(page.locator("dl")).toContainText(contact);
+  await expect(page.locator("form")).toContainText(contact);
   await page.unroute("**/api/bookings");
   // The database accepts the request, but its response is lost. Refresh and retry.
   await page.route("**/api/bookings", async (route) => {
@@ -127,7 +125,7 @@ try {
     assert.equal(accepted.status(), 201);
     await route.abort("failed");
   });
-  await page.getByRole("button", { name: "Send booking request" }).click();
+  await page.getByRole("button", { name: "Send my request" }).click();
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await page.unroute("**/api/bookings");
   await page.reload();
@@ -139,15 +137,15 @@ try {
       json: { error: "That time was just taken." },
     }),
   );
-  await page.getByRole("button", { name: "Send booking request" }).click();
+  await page.getByRole("button", { name: "Send my request" }).click();
   await expect(
-    page.getByRole("heading", { name: "Time", exact: true }),
+    page.getByRole("heading", { name: "Pick a time", exact: true }),
   ).toBeVisible();
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "just taken",
   );
   await page.unroute("**/api/bookings");
-  await expect(page.getByLabel("Start time")).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /^12:00 PM/ })).toBeEnabled();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -156,13 +154,13 @@ try {
       response.url().endsWith("/api/bookings") &&
       response.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "Send booking request" }).click();
+  await page.getByRole("button", { name: "Send my request" }).click();
   const response = await responsePromise;
   assert.equal(response.status(), 201);
   const { id, referenceCode } = await response.json();
   assert.equal(await db.collection("bookings").countDocuments({ contact, _id: { $ne: fixtureId } }), 1, "Lost response and refresh must not duplicate the booking");
   await expect(
-    page.getByRole("heading", { name: "Request sent!" }),
+    page.getByRole("heading", { name: /Your request is in/ }),
   ).toBeVisible();
   await expect(page.getByText(referenceCode, { exact: true })).toBeVisible();
   await page.waitForFunction(() => {
@@ -187,9 +185,9 @@ try {
     ),
     null,
   );
-  await page.getByRole("button", { name: "Submit another request" }).click();
+  await page.getByRole("button", { name: "Send another request" }).click();
   await expect(
-    page.getByRole("heading", { name: "Date", exact: true }),
+    page.getByRole("heading", { name: "Pick a day", exact: true }),
   ).toBeVisible();
   // Clear-draft cancellation and confirmation.
   await page.getByRole("button", { name: "Next month" }).click();
@@ -197,16 +195,16 @@ try {
     .locator('[data-motion="entrance"].grid button:not([disabled])')
     .filter({ hasText: /^1$/ })
     .click();
-  await page.getByRole("button", { name: "Clear draft", exact: true }).click();
-  await page.getByRole("button", { name: "Keep draft" }).click();
+  await page.getByRole("button", { name: "Start over", exact: true }).click();
+  await page.getByRole("button", { name: "No, keep it" }).click();
   assert.notEqual(
     await page.evaluate(() =>
       sessionStorage.getItem("partiers-booking-draft:v1:guest"),
     ),
     null,
   );
-  await page.getByRole("button", { name: "Clear draft", exact: true }).click();
-  await page.getByRole("button", { name: "Yes, clear draft" }).click();
+  await page.getByRole("button", { name: "Start over", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, clear it" }).click();
   assert.equal(
     await page.evaluate(() =>
       sessionStorage.getItem("partiers-booking-draft:v1:guest"),
@@ -248,22 +246,22 @@ try {
     .filter({ hasText: /^1$/ })
     .click();
   await edge.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(edge.getByLabel("Start time")).toBeDisabled();
+  await expect(edge.getByRole("radio", { name: /^12:00 PM/ })).toHaveCount(0);
   await expect(
-    edge.getByRole("button", { name: "Retry availability" }),
+    edge.getByRole("button", { name: "Try again" }),
   ).toBeVisible();
   await edge.unroute("**/api/availability?*");
   await edge.route("**/api/availability?*", (route) =>
     route.fulfill({ json: { taken: [], blocked: true } }),
   );
-  await edge.getByRole("button", { name: "Retry availability" }).click();
+  await edge.getByRole("button", { name: "Try again" }).click();
   await expect(
-    edge.getByText("This date is unavailable. Go back and pick another day."),
+    edge.getByText("Sorry, we’re not available that day."),
   ).toBeVisible();
-  await expect(edge.getByLabel("Start time")).toBeDisabled();
+  await expect(edge.getByRole("radio", { name: /^12:00 PM/ })).toHaveCount(0);
   await edge.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(edge.locator("form").getByRole("alert")).toContainText(
-    "not available",
+  await expect(edge.locator("form")).toContainText(
+    "not available that day",
   );
   assert.equal(
     await edge.evaluate(() => window.motionSeen),
@@ -301,9 +299,9 @@ try {
     route.fulfill({ status: 201, json: { referenceCode: "PT-TEST" } }),
   );
   await edge.reload();
-  await edge.getByRole("button", { name: "Send booking request" }).click();
+  await edge.getByRole("button", { name: "Send my request" }).click();
   await expect(
-    edge.getByRole("heading", { name: "Request sent!" }),
+    edge.getByRole("heading", { name: /Your request is in/ }),
   ).toBeVisible();
   assert.equal(
     await edge.locator("[data-booking-celebration]").count(),

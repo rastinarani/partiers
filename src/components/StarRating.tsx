@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "./ui";
 
 interface StarRatingProps {
   value: number;
@@ -17,31 +18,29 @@ export default function StarRating({
 }: StarRatingProps) {
   const [hover, setHover] = useState<number | null>(null);
   const display = hover ?? value;
-  const dimension = size === "sm" ? "text-lg" : "text-3xl";
+  const iconSize = size === "sm" ? 20 : 30;
   if (readOnly)
     return (
       <span
         role="img"
         aria-label={`${value} out of 5 stars`}
-        className={`flex gap-0.5 ${dimension}`}
+        className="flex gap-0.5"
       >
         {[1, 2, 3, 4, 5].map((star) => (
-          <span
+          <Icon
             key={star}
-            aria-hidden="true"
-            style={{
-              color: star <= value ? "var(--accent-foreground)" : "var(--muted)",
-            }}
-          >
-            {star <= value ? "★" : "☆"}
-          </span>
+            name="star"
+            size={iconSize}
+            filled={star <= value}
+            className={star <= value ? "text-accent-foreground" : "text-muted"}
+          />
         ))}
       </span>
     );
 
   return (
     <div
-      className={`flex flex-wrap ${dimension}`}
+      className="flex flex-wrap"
       role="radiogroup"
       aria-label="Rating"
       onMouseLeave={() => setHover(null)}
@@ -81,7 +80,7 @@ export default function StarRating({
             color: star <= display ? "var(--accent-foreground)" : "var(--muted)",
           }}
         >
-          {star <= display ? "★" : "☆"}
+          <Icon name="star" size={iconSize} filled={star <= display} />
         </button>
       ))}
     </div>

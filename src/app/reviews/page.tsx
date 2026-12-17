@@ -1,4 +1,5 @@
 import { publicMetadata } from "@/lib/seo";
+import { SERVICE_TIME_ZONE } from "@/lib/bookingDates";
 import { getApprovedReviews } from "@/lib/reviews";
 import FadeIn from "@/components/motion/FadeIn";
 import StaggerChildren from "@/components/motion/StaggerChildren";
@@ -17,7 +18,7 @@ export const metadata = publicMetadata(
 );
 
 function formatMonth(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: SERVICE_TIME_ZONE });
 }
 
 export default async function ReviewsPage() {
@@ -29,8 +30,7 @@ export default async function ReviewsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <FadeIn className="max-w-2xl">
-        <p className="text-base text-muted">Reviews</p>
-        <h1 className="mt-2 text-4xl sm:text-5xl">
+        <h1 className="text-4xl sm:text-5xl">
           What families are saying
         </h1>
         <p className="mt-3 text-lg text-muted">
@@ -57,10 +57,11 @@ export default async function ReviewsPage() {
 
           {reviews.length === 0 && (
             <EmptyState
-              title="The first story is still to come"
-              description="Have we helped with your event? Share your experience. Reviews appear after approval."
+              level={2}
+              title="No reviews yet"
+              description="This page is waiting for its first story. If we’ve run a party for you, please tell other families how it went. Nikki and Manna read each review before it appears here."
               href="#leave-review"
-              action="Leave a review"
+              action="Write the first review"
             />
           )}
 
@@ -73,13 +74,13 @@ export default async function ReviewsPage() {
                       {review.name.trim().charAt(0).toUpperCase()}
                     </span>
                     <div>
-                      <p className="font-medium">{review.name}</p>
-                      <p className="text-sm text-muted">{formatMonth(review.createdAt)}</p>
+                      <h2 className="font-sans text-lg font-semibold tracking-normal">{review.name}</h2>
+                      <p className="text-base text-muted">{formatMonth(review.createdAt)}</p>
                     </div>
                   </div>
                   <StarRating value={review.rating} readOnly size="sm" />
                 </div>
-                <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{review.comment}</p>
+                <p className="mt-4 whitespace-pre-wrap break-words text-lg leading-relaxed">{review.comment}</p>
               </Card>
             ))}
           </StaggerChildren>
