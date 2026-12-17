@@ -37,8 +37,10 @@ not a marketplace or agency.
 - Party dates and times are always Metro Vancouver time (America/Vancouver).
 - Start times are offered 9:00 AM to 6:00 PM (owner decision, 2026-12-16), in
   30-minute steps, set in one config value.
-- Contact by email: nikkitheawesome@gmail.com (owner confirmed the corrected
-  spelling 2026-12-16). No public phone number yet.
+- Contact: phone 778 580 8235 and email nikkitheawesome@gmail.com (owner,
+  2026-12-16). Replies usually within a day (`REPLY_TIME`).
+- Nikki and Manna are both twelve; it's a small, informal business. Keep the
+  site simple and friendly rather than formal or legalistic.
 
 ## Capabilities and Constraints
 

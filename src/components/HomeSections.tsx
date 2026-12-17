@@ -4,7 +4,7 @@ import StarRating from "./StarRating";
 import FadeIn from "./motion/FadeIn";
 import { ACTIVITIES, type Activity } from "@/lib/eventOptions";
 import type { EventType } from "@/lib/eventOptions";
-import { SITE_EMAIL } from "@/lib/siteContact";
+import { REPLY_TIME, SITE_EMAIL, SITE_PHONE } from "@/lib/siteContact";
 import BookThisButton from "./BookThisButton";
 import { ActivityDot, buttonClasses, Card, Icon, Portrait } from "./ui";
 
@@ -60,17 +60,27 @@ const questions = [
   {
     question: "Is my date booked as soon as I send the form?",
     answer:
-      "No. Your request starts as pending. We check the date, time and event details, then get in touch using the phone number or email you provide.",
+      "No. Your request starts as pending. We check the date, time and event details, then get in touch using the phone number or email you provide, usually within a day.",
   },
   {
-    question: "Can I just email you instead of using the form?",
+    question: "Can I call or email instead?",
     answer: (
       <>
-        Of course. Write to{" "}
+        Of course.{" "}
+        {SITE_PHONE && (
+          <>
+            Call or text{" "}
+            <a href={`tel:${SITE_PHONE.replace(/[^\d+]/g, "")}`} className="font-medium text-primary underline underline-offset-4">
+              {SITE_PHONE}
+            </a>
+            , or write to{" "}
+          </>
+        )}
+        {!SITE_PHONE && "Write to "}
         <a href={`mailto:${SITE_EMAIL}`} className="font-medium text-primary underline underline-offset-4 [overflow-wrap:anywhere]">
           {SITE_EMAIL}
         </a>{" "}
-        with the date and a little about the kids, and we’ll reply there.
+        with the date and a little about the kids. We reply {REPLY_TIME}.
       </>
     ),
   },

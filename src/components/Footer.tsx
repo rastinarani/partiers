@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { SITE_EMAIL } from "@/lib/siteContact";
+import { contactLinks, REPLY_TIME } from "@/lib/siteContact";
 import { LogoMark } from "./ui";
+import WrapAfterAt from "./WrapAfterAt";
 
 export default function Footer() {
   return (
@@ -16,10 +17,16 @@ export default function Footer() {
         </div>
         <div>
           <h2 className="mb-3 font-medium text-foreground">Questions before you book</h2>
-          <p className="mb-1">Send us a note.</p>
-          <a href={`mailto:${SITE_EMAIL}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 break-all hover:text-primary-hover">
-            {SITE_EMAIL}
-          </a>
+          <p className="mb-1">Call or email. We reply {REPLY_TIME}.</p>
+          <ul>
+            {contactLinks().map((link) => (
+              <li key={link.kind}>
+                <a href={link.href} aria-label={link.label} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
+                  <WrapAfterAt text={link.label} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-col items-start gap-0.5">
           <h2 className="mb-2 font-medium text-foreground">Explore</h2>

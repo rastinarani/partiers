@@ -30,6 +30,7 @@ describe("booking confirmation", () => {
     expect(html).toContain("What happens next");
     expect(html).toContain("604 555 0101");
     expect(html).toMatch(/nothing is booked until/i);
+    expect(html).toContain("within a day");
   });
 
   it("offers to add the request to a calendar", () => {

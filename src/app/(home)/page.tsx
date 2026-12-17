@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               Book a party
             </h2>
             <p className="mt-3 text-lg text-muted">
-              Five short steps. Nothing to pay now, and nothing is booked until we call or email you to confirm.
+              Five short steps. Nothing to pay now, and nothing is booked until we call or email you to confirm, usually within a day.
             </p>
           </div>
           {!user && (

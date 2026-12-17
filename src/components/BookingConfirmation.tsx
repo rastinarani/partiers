@@ -7,6 +7,7 @@ import AddToCalendar from "./AddToCalendar";
 import type { NewBooking } from "@/lib/types";
 import { formatPartyDate } from "@/lib/bookingDates";
 import { formatTimeSpan } from "@/lib/schedule";
+import { REPLY_TIME } from "@/lib/siteContact";
 import { Button, buttonClasses, Card, Icon } from "./ui";
 
 export interface BookingSummary extends NewBooking {
@@ -56,7 +57,7 @@ export default function BookingConfirmation({
           <li className="flex gap-4">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-semibold">2</span>
             <span>
-              They’ll get in touch at <strong className="[overflow-wrap:anywhere]">{s.contact}</strong> to confirm the time and talk through the plan.
+              They’ll get in touch at <strong className="[overflow-wrap:anywhere]">{s.contact}</strong>, usually {REPLY_TIME}, to confirm the time and talk through the plan.
             </span>
           </li>
           <li className="flex gap-4">

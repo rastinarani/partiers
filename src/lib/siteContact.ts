@@ -3,11 +3,11 @@
 /** Owner confirmed this spelling on 2026-12-16. */
 export const SITE_EMAIL = "nikkitheawesome@gmail.com";
 
-/**
- * TODO(owner): add a phone number here (for example "604-555-0101") to show a
- * click-to-call link next to the booking form and in the footer.
- */
-export const SITE_PHONE: string | null = null;
+/** Shown as a click-to-call link next to the booking form and in the footer. Set to null to hide. */
+export const SITE_PHONE: string | null = "778 580 8235";
+
+/** How soon families hear back, used in plain sentences ("We'll reply within a day"). */
+export const REPLY_TIME = "within a day";
 
 export interface ContactLink {
   kind: "phone" | "email";
