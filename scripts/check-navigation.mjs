@@ -24,7 +24,7 @@ try {
     await page.goto(`${baseURL}/about`);
     await page.waitForLoadState("networkidle");
     const opener = page.getByRole("button", { name: "Open menu" });
-    const dialog = page.getByRole("dialog", { name: "Explore Partiers" });
+    const dialog = page.getByRole("dialog", { name: "Menu" });
     await expect(opener).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Main navigation", exact: true })).toBeHidden();
     await opener.focus();
@@ -52,7 +52,7 @@ try {
     await page.mouse.click(3, 400);
     await expect(dialog).toBeHidden();
     await opener.click();
-    await page.setViewportSize({ width: 900, height: 800 });
+    await page.setViewportSize({ width: 1100, height: 800 });
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("navigation", { name: "Main navigation", exact: true })).toBeVisible();
     assert.equal(await page.evaluate(() => document.body.style.overflow), "");
@@ -63,7 +63,7 @@ try {
     await context.addCookies([{ name: "partiers_user_session", value: `${payload}.${signature}`, url: baseURL }]);
     await page.reload();
     await expect(page.getByRole("link", { name: `My account: ${name}` }).first()).toHaveAttribute("href", "/account");
-    for (const width of [640, 360]) {
+    for (const width of [1024, 640, 360]) {
       await page.setViewportSize({ width, height: 800 });
       if (width === 360) {
         await opener.click();

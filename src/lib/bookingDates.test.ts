@@ -68,3 +68,21 @@ describe("formatPartyDate", () => {
     expect(formatPartyDate("2026-12-17", true)).toBe("Thursday, December 17, 2026");
   });
 });
+
+describe("today in Vancouver, whatever the server's clock zone", () => {
+  it("is still the previous day just before midnight Vancouver time", async () => {
+    const { todayString } = await import("./bookingDates");
+    // 07:30 UTC on Dec 17 is 11:30 PM on Dec 16 in Vancouver (PST, UTC-8).
+    expect(todayString(new Date("2026-12-17T07:30:00Z"))).toBe("2026-12-16");
+    expect(todayString(new Date("2026-12-17T08:00:00Z"))).toBe("2026-12-17");
+  });
+
+  it("follows daylight saving time changes", async () => {
+    const { todayString } = await import("./bookingDates");
+    // Clocks spring forward on 2026-03-08; just before midnight PDT (UTC-7) on Mar 8.
+    expect(todayString(new Date("2026-03-09T06:59:00Z"))).toBe("2026-03-08");
+    expect(todayString(new Date("2026-03-09T07:00:00Z"))).toBe("2026-03-09");
+    // Clocks fall back on 2026-11-01; midnight PST is 08:00 UTC.
+    expect(todayString(new Date("2026-11-02T07:59:00Z"))).toBe("2026-11-01");
+  });
+});

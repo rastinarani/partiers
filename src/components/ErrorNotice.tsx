@@ -3,23 +3,23 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- A full reload also recovers when the router or root layout failed. */
 
 import { useTransition } from "react";
-import { Button, buttonClasses, Card } from "./ui";
+import { SITE_EMAIL } from "@/lib/siteContact";
+import { Button, buttonClasses, Card, Icon } from "./ui";
 
 export default function ErrorNotice({ retry }: { retry: () => void }) {
   const [pending, startTransition] = useTransition();
   return (
     <div className="mx-auto max-w-xl px-6 py-16">
       <Card className="p-8 text-center">
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-raised text-2xl font-medium text-foreground"
-        >
-          !
-        </div>
+        <Icon name="alert" size={48} className="mx-auto mb-5 text-foreground" />
         <h1 className="text-2xl font-medium">We couldn’t load this page</h1>
-        <p className="mt-3 text-muted">
+        <p className="mt-3 text-lg text-muted">
           Something interrupted the page. Please try again in a moment. If you
-          were planning a booking, your saved draft stays in this browser tab.
+          were filling in a booking, what you entered is still kept in this browser tab.
+        </p>
+        <p className="mt-3 text-lg text-muted">
+          Still stuck? Email{" "}
+          <a href={`mailto:${SITE_EMAIL}`} className="font-medium text-primary underline underline-offset-4 [overflow-wrap:anywhere]">{SITE_EMAIL}</a>.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button

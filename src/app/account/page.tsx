@@ -52,7 +52,7 @@ export default async function AccountPage() {
               .toUpperCase()}
           </div>
           <div>
-            <h1 className="text-2xl">{user.name}</h1>
+            <h1 className="text-3xl">Hi, {user.name}!</h1>
             <p className="mt-1 text-base text-muted">{user.email}</p>
           </div>
         </div>

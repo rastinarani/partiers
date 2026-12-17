@@ -1,10 +1,5 @@
 import Link from "next/link";
 import { publicMetadata } from "@/lib/seo";
-// Photos aren't in yet — swap each initials badge below for a real photo
-// using next/image once you have them, e.g.:
-//   import Image from "next/image";
-//   <Image src="/photos/nikki.jpg" alt="Nikki Mazloomi" width={160} height={160} className="rounded-3xl object-cover" />
-// and drop the image file in the `public/photos/` folder.
 
 import FadeIn from "@/components/motion/FadeIn";
 import { buttonClasses, Card, Icon, Portrait, type IconName } from "@/components/ui";
@@ -60,7 +55,6 @@ export default function AboutPage() {
           <div key={person.name}>
             <Card className="h-full">
               <div className="p-6">
-                {/* Photo placeholder — replace with a real photo, see comment above */}
                 <Portrait who={person.who} className="h-24 w-24" />
                 <h2 className="mt-5 text-2xl">{person.name}</h2>
                 <p className="text-base text-muted">{person.role} · {person.ages}</p>

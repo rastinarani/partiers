@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
         }}
       >
         <span>Birthdays · playdates · family gatherings</span>
-        <span style={{ color: "#7c3aed" }}>Request a date</span>
+        <span style={{ color: "#7c3aed" }}>Book a party</span>
       </div>
     </div>,
     size,

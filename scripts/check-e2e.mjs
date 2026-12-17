@@ -77,7 +77,7 @@ try {
   await page.getByLabel('Name',{exact:true}).fill('E2E updated');
   await page.getByLabel('Phone',{exact:false}).fill('6045550100');
   await page.getByRole('button',{name:'Save details'}).click();
-  await expect(page.getByRole('status').filter({hasText:'Saved!'})).toBeVisible();
+  await expect(page.getByRole('status').filter({hasText:'Your details are saved.'})).toBeVisible();
   // Another customer can neither see nor cancel this family's booking.
   await outsider.goto(`${base}/signup?next=https://example.invalid`);
   await outsider.getByLabel('Name',{exact:true}).fill('Other parent');

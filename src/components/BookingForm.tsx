@@ -349,7 +349,7 @@ function BookingWizard({
                 ? "Your browser couldn't save your progress. Keep this page open until you send your request."
                 : restored
                   ? "Welcome back. We kept what you entered last time. Please check it before sending."
-                  : "What you enter is saved on this device, so you can come back to it later."}
+                  : "What you enter is kept in this browser tab, so refreshing or going back won’t lose it."}
             </p>
           )}
         </div>

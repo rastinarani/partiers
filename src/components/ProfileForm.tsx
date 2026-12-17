@@ -82,7 +82,7 @@ export default function ProfileForm({
           </Button>
           {status === "saved" && (
             <span className="text-base font-medium text-success" role="status">
-              Saved
+              Your details are saved.
             </span>
           )}
         </div>
