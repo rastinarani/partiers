@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import BookingCelebration from "./BookingCelebration";
 import Link from "next/link";
+import BookingCelebration from "./BookingCelebration";
+import AddToCalendar from "./AddToCalendar";
 import type { NewBooking } from "@/lib/types";
-import BookingSummaryDetails from "./BookingSummaryDetails";
+import { formatPartyDate } from "@/lib/bookingDates";
+import { formatTimeSpan } from "@/lib/schedule";
 import { Button, buttonClasses, Card, Icon } from "./ui";
 
 export interface BookingSummary extends NewBooking {
@@ -23,67 +25,73 @@ export default function BookingConfirmation({
   const s = summary;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
+  const firstName = s.parentName.split(" ")[0];
 
   return (
-    <Card className="p-6 sm:p-8">
+    <Card className="p-6 sm:p-10">
       <BookingCelebration />
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success-soft text-success">
-          <Icon name="check" size={24} />
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-success-soft text-success">
+          <Icon name="check" size={32} />
         </div>
-        <h2 ref={heading} tabIndex={-1} className="rounded-lg text-xl font-medium">Request sent</h2>
-        <p className="mt-2 text-muted">
-          Keep this reference handy if you get in touch with us:
+        <h3 ref={heading} tabIndex={-1} className="rounded-lg text-3xl font-medium sm:text-4xl">
+          Thank you, {firstName}! Your request is in.
+        </h3>
+        <p className="mx-auto mt-4 max-w-xl text-lg">
+          {formatPartyDate(s.date, true)}, {formatTimeSpan(s.time, s.durationMinutes)}, for {s.childName}.
         </p>
-        <p className="mt-3 inline-block rounded-lg bg-raised px-5 py-2 font-mono text-2xl font-medium tracking-wide tabular-nums text-foreground">
+        <p className="mt-6 text-base text-muted">Your reference number, in case you need it:</p>
+        <p className="mt-2 inline-block rounded-xl border-2 border-dashed border-field-border px-6 py-3 font-mono text-3xl font-medium tracking-wider tabular-nums">
           {s.referenceCode}
         </p>
       </div>
 
-      <BookingSummaryDetails summary={summary} />
-
-      <div className="mt-8">
-        <h3 className="font-medium">What happens next</h3>
-        <ol className="mt-3 space-y-2 text-sm text-muted">
-          <li>
-            <span className="font-medium text-primary">1.</span> We check our
-            calendar. Nothing is booked until we confirm.
+      <div className="mx-auto mt-10 max-w-xl">
+        <h4 className="text-xl font-semibold">What happens next</h4>
+        <ol className="mt-4 space-y-4 text-lg">
+          <li className="flex gap-4">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-semibold">1</span>
+            <span>Nikki and Manna check their calendar. Nothing is booked until they confirm with you.</span>
           </li>
-          <li>
-            <span className="font-medium text-primary">2.</span> We get in
-            touch at{" "}
-            <span className="font-medium text-foreground [overflow-wrap:anywhere]">{s.contact}</span>.
+          <li className="flex gap-4">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-semibold">2</span>
+            <span>
+              They’ll get in touch at <strong className="[overflow-wrap:anywhere]">{s.contact}</strong> to confirm the time and talk through the plan.
+            </span>
           </li>
-          <li>
-            <span className="font-medium text-primary">3.</span> On the day,
-            we bring the fun. Payment is in person, no card needed now.
+          <li className="flex gap-4">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-semibold">3</span>
+            <span>On the day, they bring the fun. You pay in person, by cash or e-transfer. No card needed.</span>
           </li>
         </ol>
-      </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        {loggedIn ? (
-          <Link
-            href="/account"
-            className={buttonClasses({ variant: "secondary" })}
-          >
-            See it in My bookings
-          </Link>
-        ) : (
-          <p className="text-center text-sm text-muted sm:self-center">
-            Want to track it?{" "}
-            <Link
-              href="/signup"
-              className="font-medium text-primary hover:underline"
-            >
-              Create an account
-            </Link>{" "}
-            for next time.
-          </p>
-        )}
-        <Button variant="secondary" onClick={onReset}>
-          Submit another request
-        </Button>
+        <div className="mt-8 rounded-xl bg-raised p-5">
+          <h4 className="text-lg font-semibold">Add it to your calendar</h4>
+          <p className="mb-3 mt-1 text-base text-muted">It’s saved as “requested” until we confirm.</p>
+          <AddToCalendar
+            tentative
+            booking={{ ...s, _id: s.referenceCode }}
+          />
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {loggedIn ? (
+            <Link href="/account" className={buttonClasses({ variant: "secondary" })}>
+              See it in My bookings
+            </Link>
+          ) : (
+            <p className="text-base text-muted">
+              Want to keep track of it?{" "}
+              <Link href="/signup" className="font-medium text-primary underline underline-offset-4">
+                Create an account
+              </Link>{" "}
+              for next time.
+            </p>
+          )}
+          <Button variant="secondary" onClick={onReset} className="sm:ml-auto">
+            Send another request
+          </Button>
+        </div>
       </div>
     </Card>
   );

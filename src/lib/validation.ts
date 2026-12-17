@@ -1,11 +1,11 @@
 import { isActivity, isEventType } from "./eventOptions";
-import { endsByMidnight, isDuration } from "./schedule";
+import { endsByMidnight, isBookableStartTime, isDuration } from "./schedule";
+import type { BookingDraft } from "./types";
 import { PUBLIC_FORM_KINDS, type PublicFormKind } from "./publicFormRules";
 
 // Validate public form fields before business logic or database writes.
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s().-]{1,30}$/;
 
@@ -49,8 +49,8 @@ export function validateBookingInput(body: unknown) {
 
   if (!parentName || !contact || !childName || !date || !time) return null;
   if (notes === null) return null;
-  if (!isDateString(date) || !TIME_RE.test(time) || time < "09:00" || time > "22:00"
-    || !["00", "30"].includes(time.slice(3))) return null;
+  if (!isDateString(date) || !isBookableStartTime(time)) return null;
+  if (!isValidContact(contact)) return null;
   if (b.childAge === "" || b.childAge === null || typeof b.childAge === "boolean") return null;
   if (!Number.isInteger(childAge) || childAge < 0 || childAge > 17) return null;
   if (!Number.isInteger(numberOfChildren) || numberOfChildren < 1 || numberOfChildren > 50) {
@@ -201,68 +201,56 @@ export function validateAdminBookingStatusInput(body: unknown): {
   return { id: b.id, status: b.status, force: b.force === true };
 }
 
-/** Client step checks; the booking API still validates the entire request. */
-export function validateBookingStep(
-  step: number,
-  draft: import("./types").BookingDraft,
-  today: string,
-): string | null {
-  if (step === 0) {
-    const date = new Date(`${draft.date}T12:00:00Z`);
-    if (
-      !DATE_RE.test(draft.date) ||
-      !Number.isFinite(date.getTime()) ||
-      date.toISOString().slice(0, 10) !== draft.date ||
-      draft.date < today
-    ) {
-      return "Please choose an available date today or later.";
-    }
+export function isValidContact(value: string): boolean {
+  const contact = value.trim();
+  if (EMAIL_RE.test(contact)) return true;
+  if (!PHONE_RE.test(contact)) return false;
+  const digits = contact.replace(/\D/g, "").length;
+  return digits >= 7 && digits <= 15;
+}
+
+export type BookingFieldErrors = Partial<Record<keyof BookingDraft, string>>;
+
+function wholeNumberIn(value: string, min: number, max: number): boolean {
+  const number = Number(value);
+  return value.trim() !== "" && Number.isInteger(number) && number >= min && number <= max;
+}
+
+/**
+ * Plain-language problems with one step of the booking form, keyed by field
+ * so each message can sit next to its field. The API re-checks everything.
+ */
+export function bookingFieldErrors(step: number, draft: BookingDraft, today: string): BookingFieldErrors {
+  const errors: BookingFieldErrors = {};
+  if (step === 0 && (!isDateString(draft.date) || draft.date < today)) {
+    errors.date = "Please pick a day on the calendar, today or later.";
   }
   if (step === 1) {
-    if (
-      !TIME_RE.test(draft.time) ||
-      draft.time < "09:00" ||
-      draft.time > "22:00" ||
-      !["00", "30"].includes(draft.time.slice(3))
-    )
-      return "Please choose a start time.";
-    if (
-      !isDuration(draft.durationMinutes) ||
-      !endsByMidnight(draft.time, draft.durationMinutes)
-    )
-      return "Please choose a duration that ends by midnight.";
+    if (!isDuration(draft.durationMinutes) || (draft.time && !endsByMidnight(draft.time, draft.durationMinutes)))
+      errors.durationMinutes = "Please choose how long the party should be.";
+    if (!isBookableStartTime(draft.time)) errors.time = "Please pick a start time.";
   }
   if (step === 2) {
-    if (!isEventType(draft.eventType))
-      return "Please choose what kind of event it is.";
+    if (!isEventType(draft.eventType)) errors.eventType = "Please choose what kind of party it is.";
     if (!cleanString(draft.location, 200))
-      return "Please enter an address or general area (up to 200 characters).";
-    if (draft.notes.length > 1000)
-      return "Please keep your notes to 1,000 characters.";
-    if (!draft.activities.every(isActivity))
-      return "Please choose activities from the list.";
+      errors.location = "Please tell us where the party is. A street address or neighbourhood is fine.";
+    if (!draft.activities.every(isActivity)) errors.activities = "Please choose activities from the list.";
+    if (draft.notes.length > 1000) errors.notes = "Please keep your note under 1,000 characters.";
   }
   if (step === 3) {
-    if (!cleanString(draft.parentName, 100))
-      return "Please enter your name (up to 100 characters).";
-    if (!cleanString(draft.contact, 150))
-      return "Please enter a phone number or email (up to 150 characters).";
-    if (!cleanString(draft.childName, 100))
-      return "Please enter your child's name (up to 100 characters).";
-    if (
-      draft.childAge.trim() === "" ||
-      !Number.isInteger(Number(draft.childAge)) ||
-      Number(draft.childAge) < 0 ||
-      Number(draft.childAge) > 17
-    )
-      return "Please enter a child's age from 0 to 17.";
-    if (
-      draft.numberOfChildren.trim() === "" ||
-      !Number.isInteger(Number(draft.numberOfChildren)) ||
-      Number(draft.numberOfChildren) < 1 ||
-      Number(draft.numberOfChildren) > 50
-    )
-      return "Please enter between 1 and 50 children.";
+    if (!cleanString(draft.parentName, 100)) errors.parentName = "Please enter your name.";
+    if (!cleanString(draft.contact, 150)) errors.contact = "Please enter a phone number or email so we can reach you.";
+    else if (!isValidContact(draft.contact))
+      errors.contact = "That doesn’t look like a phone number or email. Please check it.";
+    if (!cleanString(draft.childName, 100)) errors.childName = "Please enter the birthday child’s (or main child’s) name.";
+    if (!wholeNumberIn(draft.childAge, 0, 17)) errors.childAge = "Please enter an age from 0 to 17.";
+    if (!wholeNumberIn(draft.numberOfChildren, 1, 50))
+      errors.numberOfChildren = "Please enter how many children, from 1 to 50.";
   }
-  return null;
+  return errors;
+}
+
+/** The first problem with a step, or null when the step is complete. */
+export function validateBookingStep(step: number, draft: BookingDraft, today: string): string | null {
+  return Object.values(bookingFieldErrors(step, draft, today))[0] ?? null;
 }

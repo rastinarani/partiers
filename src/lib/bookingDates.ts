@@ -21,3 +21,14 @@ export function splitUpcomingAndPast(bookings: Booking[], today: string) {
   const past = bookings.filter((b) => b.date < today).sort((a, b) => byDateTime(b, a));
   return { upcoming, past };
 }
+
+/** "2026-12-17" → "Thursday, December 17" (plus the year if asked). Same result on any server or device. */
+export function formatPartyDate(date: string, withYear = false): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    ...(withYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  });
+}

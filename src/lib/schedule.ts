@@ -7,6 +7,13 @@ export type DurationMinutes = (typeof DURATION_OPTIONS)[number];
 /** Bookings made before durations existed are treated as this long. */
 export const DEFAULT_DURATION: DurationMinutes = 120;
 
+/**
+ * When a party may start, in Vancouver time. Change these to change the
+ * start times offered in the booking form and accepted by the API.
+ * Owner's choice (2026-12-16): 9:00 AM to 6:00 PM, every half hour.
+ */
+export const BUSINESS_HOURS = { firstStart: "09:00", lastStart: "18:00", stepMinutes: 30 } as const;
+
 /** Events must finish by midnight so a booking never spans two dates. */
 export const DAY_END_MINUTES = 24 * 60;
 
@@ -63,4 +70,42 @@ export function formatTimeRange(time: string, durationMinutes: number): string {
 export function formatDuration(minutes: number): string {
   const hours = minutes / 60;
   return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+const CLOCK_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export function startTimes(): string[] {
+  const first = timeToMinutes(BUSINESS_HOURS.firstStart);
+  const last = timeToMinutes(BUSINESS_HOURS.lastStart);
+  const times: string[] = [];
+  for (let minutes = first; minutes <= last; minutes += BUSINESS_HOURS.stepMinutes) {
+    times.push(minutesToTime(minutes));
+  }
+  return times;
+}
+
+export function isBookableStartTime(time: string): boolean {
+  return CLOCK_RE.test(time) && startTimes().includes(time);
+}
+
+export type DayPart = "Morning" | "Afternoon" | "Evening";
+
+export function dayPart(time: string): DayPart {
+  const minutes = timeToMinutes(time);
+  if (minutes < 12 * 60) return "Morning";
+  return minutes < 17 * 60 ? "Afternoon" : "Evening";
+}
+
+/** "14:00" + 120 → "2:00 – 4:00 PM"; "11:00" + 120 → "11:00 AM – 1:00 PM". */
+export function formatTimeSpan(time: string, durationMinutes: number): string {
+  const start = formatClock(time);
+  const end = formatClock(toRange(time, durationMinutes).end);
+  const [startClock, startPeriod] = start.split(" ");
+  return startPeriod === end.split(" ")[1] ? `${startClock} – ${end}` : `${start} – ${end}`;
+}
+
+export function formatDurationLabel(minutes: number): string {
+  if (minutes === 60) return "1 hour";
+  if (minutes % 60 === 30) return `${Math.floor(minutes / 60)}½ hours`;
+  return `${minutes / 60} hours`;
 }

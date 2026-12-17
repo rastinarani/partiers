@@ -1,12 +1,20 @@
 "use client";
 
-import { googleCalendarUrl, icsContent } from "@/lib/calendarLinks";
-import type { Booking } from "@/lib/types";
+import { googleCalendarUrl, icsContent, type CalendarBooking } from "@/lib/calendarLinks";
 import { buttonClasses, Icon } from "./ui";
 
-export default function AddToCalendar({ booking, compact }: { booking: Booking; compact?: boolean }) {
+export default function AddToCalendar({
+  booking,
+  compact,
+  tentative,
+}: {
+  booking: CalendarBooking;
+  compact?: boolean;
+  /** For a request that isn't confirmed yet. */
+  tentative?: boolean;
+}) {
   function downloadIcs() {
-    const blob = new Blob([icsContent(booking)], { type: "text/calendar;charset=utf-8" });
+    const blob = new Blob([icsContent(booking, new Date(), { tentative })], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -21,7 +29,7 @@ export default function AddToCalendar({ booking, compact }: { booking: Booking; 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <a
-        href={googleCalendarUrl(booking)}
+        href={googleCalendarUrl(booking, { tentative })}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClasses({ variant: "secondary", size, className: "inline-flex items-center gap-2" })}

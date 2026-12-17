@@ -78,7 +78,23 @@ it("keeps the admin's blocked and marked dates accessible", async () => {
     unavailableDates={new Set(["2099-06-16"])} markedDates={new Set(["2099-06-16"])} allowSelectingUnavailable />);
   focusDay(/June 15, 2099/);
   await user.keyboard("{ArrowRight}{Enter}");
-  expect(document.activeElement?.getAttribute("aria-label")).toContain("unavailable");
+  expect(document.activeElement?.getAttribute("aria-label")).toContain("not available");
   expect(document.activeElement?.getAttribute("aria-label")).toContain("confirmed events");
   expect(select).toHaveBeenLastCalledWith("2099-06-16");
+});
+
+it("marks today, the chosen day and unavailable days in words, not only colour", () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2099, 5, 15, 12));
+  render(<MonthCalendar selectedDate="2099-06-20" onSelectDate={vi.fn()} unavailableDates={new Set(["2099-06-18"])} />);
+  expect(screen.getByRole("button", { name: /June 15, 2099/ }).textContent).toContain("Today");
+  expect(screen.getByRole("button", { name: /June 20, 2099.*chosen/ }).querySelector("svg")).not.toBeNull();
+  expect(screen.getByRole("button", { name: /June 18, 2099.*not available/ })).toHaveProperty("disabled", true);
+  expect(screen.getByText("Not available")).toBeDefined();
+});
+
+it("gives every day a big tap target and month buttons with visible words", () => {
+  render(<MonthCalendar selectedDate="2099-06-20" onSelectDate={vi.fn()} />);
+  expect(screen.getByRole("button", { name: /June 20, 2099/ }).className).toContain("min-h-12");
+  expect(screen.getByRole("button", { name: "Next month" }).textContent).toContain("Next");
 });

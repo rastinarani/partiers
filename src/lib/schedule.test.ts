@@ -7,6 +7,10 @@ import {
   isDuration,
   rangesOverlap,
   toRange,
+  BUSINESS_HOURS,
+  dayPart,
+  isBookableStartTime,
+  startTimes,
 } from "./schedule";
 
 describe("toRange", () => {
@@ -68,5 +72,44 @@ describe("formatting", () => {
     expect(formatDuration(90)).toBe("1.5 hours");
     expect(formatTimeRange("14:00", 90)).toBe("2:00 PM – 3:30 PM");
     expect(formatTimeRange("21:00", 180)).toBe("9:00 PM – 12:00 AM");
+  });
+});
+
+describe("business hours", () => {
+  it("are one setting: first and last start time", () => {
+    expect(BUSINESS_HOURS).toEqual({ firstStart: "09:00", lastStart: "18:00", stepMinutes: 30 });
+  });
+
+  it("offer half-hour start times from 9:00 AM to 6:00 PM", () => {
+    const times = startTimes();
+    expect(times).toHaveLength(19);
+    expect(times[0]).toBe("09:00");
+    expect(times.at(-1)).toBe("18:00");
+  });
+
+  it("only accept those start times", () => {
+    expect(isBookableStartTime("13:30")).toBe(true);
+    expect(isBookableStartTime("08:30")).toBe(false);
+    expect(isBookableStartTime("18:30")).toBe(false);
+    expect(isBookableStartTime("10:15")).toBe(false);
+    expect(isBookableStartTime("nonsense")).toBe(false);
+  });
+
+  it("group times into morning, afternoon and evening", () => {
+    expect(dayPart("11:30")).toBe("Morning");
+    expect(dayPart("12:00")).toBe("Afternoon");
+    expect(dayPart("16:30")).toBe("Afternoon");
+    expect(dayPart("17:00")).toBe("Evening");
+  });
+});
+
+describe("friendly time labels", () => {
+  it("shorten a span within one half of the day", async () => {
+    const { formatTimeSpan, formatDurationLabel } = await import("./schedule");
+    expect(formatTimeSpan("14:00", 120)).toBe("2:00 – 4:00 PM");
+    expect(formatTimeSpan("11:00", 120)).toBe("11:00 AM – 1:00 PM");
+    expect(formatDurationLabel(90)).toBe("1½ hours");
+    expect(formatDurationLabel(60)).toBe("1 hour");
+    expect(formatDurationLabel(240)).toBe("4 hours");
   });
 });

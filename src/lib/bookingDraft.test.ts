@@ -120,14 +120,14 @@ describe("booking step validation", () => {
       ).not.toBeNull();
   });
   it("rejects unsupported start times and events extending beyond midnight", () => {
-    for (const time of ["", "08:30", "22:30", "10:15"])
+    for (const time of ["", "08:30", "18:30", "22:30", "10:15"])
       expect(
         validateBookingStep(1, { ...complete, time }, today),
       ).not.toBeNull();
     expect(
       validateBookingStep(
         1,
-        { ...complete, time: "22:00", durationMinutes: 180 },
+        { ...complete, time: "21:00", durationMinutes: 180 },
         today,
       ),
     ).not.toBeNull();
@@ -152,5 +152,12 @@ describe("booking step validation", () => {
       expect(
         validateBookingStep(3, { ...complete, ...change }, today),
       ).not.toBeNull();
+  });
+  it("sends an old draft with an evening time back to the time step with no time chosen", () => {
+    const raw = encodeBookingDraft({ step: 4, values: { ...complete, time: "19:00" } }, now);
+    const restored = decodeBookingDraft(raw, today, now);
+    expect(restored?.step).toBe(1);
+    expect(restored?.values.time).toBe("");
+    expect(restored?.values.date).toBe("2026-12-01");
   });
 });

@@ -60,3 +60,11 @@ describe("splitUpcomingAndPast", () => {
     expect(splitUpcomingAndPast([], today)).toEqual({ upcoming: [], past: [] });
   });
 });
+
+describe("formatPartyDate", () => {
+  it("names the weekday and date the same way everywhere", async () => {
+    const { formatPartyDate } = await import("./bookingDates");
+    expect(formatPartyDate("2026-12-17")).toBe("Thursday, December 17");
+    expect(formatPartyDate("2026-12-17", true)).toBe("Thursday, December 17, 2026");
+  });
+});

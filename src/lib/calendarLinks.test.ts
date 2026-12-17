@@ -53,3 +53,15 @@ describe("calendar links", () => {
     expect(countdownLabel("2027-02-01", "2026-12-09")).toBe("In 54 days");
   });
 });
+
+describe("calendar file for a request that isn't confirmed yet", () => {
+  it("marks the event as tentative and says it is a request", () => {
+    const ics = icsContent(
+      { _id: "PT-4F2K", date: "2026-12-19", time: "14:00", durationMinutes: 120, childName: "Alex", eventType: "birthday", location: "", activities: [], referenceCode: "PT-4F2K" },
+      new Date("2026-12-16T12:00:00Z"),
+      { tentative: true },
+    );
+    expect(ics).toContain("STATUS:TENTATIVE");
+    expect(ics).toContain("SUMMARY:Requested: Birthday party for Alex with Partiers");
+  });
+});

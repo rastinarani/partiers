@@ -10,7 +10,10 @@ import {
   validateProfileInput,
   validateReviewInput,
   validateSignupInput,
+  bookingFieldErrors,
+  isValidContact,
 } from "./validation";
+import { emptyBookingDraft } from "./bookingDraft";
 
 describe("cleanString", () => {
   it("trims and returns strings within the limit", () => {
@@ -113,9 +116,21 @@ describe("validateBookingInput", () => {
     expect(validateBookingInput({ ...valid, durationMinutes })).toBeNull();
   });
 
-  it("rejects events that would run past midnight", () => {
-    expect(validateBookingInput({ ...valid, time: "22:00", durationMinutes: 120 })).not.toBeNull();
-    expect(validateBookingInput({ ...valid, time: "22:00", durationMinutes: 180 })).toBeNull();
+  it("accepts start times from 9:00 AM to 6:00 PM, the business hours", () => {
+    expect(validateBookingInput({ ...valid, time: "09:00" })).not.toBeNull();
+    expect(validateBookingInput({ ...valid, time: "18:00", durationMinutes: 240 })).not.toBeNull();
+  });
+
+  it.each(["08:30", "18:30", "19:00", "22:00", "13:15"])("rejects start time %j outside business hours", (time) => {
+    expect(validateBookingInput({ ...valid, time })).toBeNull();
+  });
+
+  it.each(["604 555 0101", "+1 (604) 555-0101", "a@b.co", "sam@example.com"])("accepts contact %j", (contact) => {
+    expect(validateBookingInput({ ...valid, contact })?.contact).toBe(contact);
+  });
+
+  it.each(["call me", "sam@", "555", "604-555-0101 or email"])("rejects contact %j", (contact) => {
+    expect(validateBookingInput({ ...valid, contact })).toBeNull();
   });
 
   it.each(["birthday", "playdate", "family", "other"])("accepts event type %j", (eventType) => {
@@ -320,5 +335,45 @@ describe("validateBlockDateInput", () => {
     expect(isDateString("2026-12-24")).toBe(true);
     expect(isDateString("2026-12-24T00:00")).toBe(false);
     expect(isDateString(20261224)).toBe(false);
+  });
+});
+
+describe("isValidContact", () => {
+  it("accepts an email or a phone number with 7 to 15 digits", () => {
+    expect(isValidContact("nikki@example.com")).toBe(true);
+    expect(isValidContact("604-555-0101")).toBe(true);
+    expect(isValidContact("123456")).toBe(false);
+    expect(isValidContact("1234567890123456")).toBe(false);
+    expect(isValidContact("phone me")).toBe(false);
+  });
+});
+
+describe("bookingFieldErrors", () => {
+  const draft = {
+    ...emptyBookingDraft().values,
+    parentName: "Sam",
+    contact: "sam@example.com",
+    childName: "Alex",
+    childAge: "6",
+    numberOfChildren: "4",
+  };
+
+  it("names the field that needs fixing, in plain words", () => {
+    const errors = bookingFieldErrors(3, { ...draft, contact: "", childAge: "40" }, "2026-12-16");
+    expect(Object.keys(errors)).toEqual(["contact", "childAge"]);
+    expect(errors.contact).toMatch(/phone number or email/i);
+  });
+
+  it("explains a contact that is neither a phone number nor an email", () => {
+    expect(bookingFieldErrors(3, { ...draft, contact: "call me" }, "2026-12-16").contact).toMatch(/doesn.t look like/i);
+  });
+
+  it("returns no errors for a complete step", () => {
+    expect(bookingFieldErrors(3, draft, "2026-12-16")).toEqual({});
+  });
+
+  it("flags a date in the past", () => {
+    expect(bookingFieldErrors(0, { ...draft, date: "2026-12-15" }, "2026-12-16").date).toBeTruthy();
+    expect(bookingFieldErrors(0, { ...draft, date: "2026-12-16" }, "2026-12-16")).toEqual({});
   });
 });

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { todayString } from "@/lib/bookingDates";
 import FadeIn from "./motion/FadeIn";
-import { Card } from "./ui";
+import { Card, Icon } from "./ui";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -29,6 +29,8 @@ interface MonthCalendarProps {
   unavailableDates?: Set<string>;
   /** Whether crossed-out dates can still be clicked (admins can). Defaults to false. */
   allowSelectingUnavailable?: boolean;
+  /** Drop the card border, for use inside another card. */
+  flat?: boolean;
 }
 
 export default function MonthCalendar({
@@ -38,6 +40,7 @@ export default function MonthCalendar({
   disablePast = true,
   unavailableDates,
   allowSelectingUnavailable = false,
+  flat = false,
 }: MonthCalendarProps) {
   const initial = new Date(`${selectedDate || todayString()}T00:00:00`);
   const [viewDate, setViewDate] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
@@ -132,6 +135,14 @@ export default function MonthCalendar({
     const isUnavailable = inMonth && Boolean(unavailableDates?.has(key));
     const disabled = !inMonth || !selectable(date);
 
+    const status = [
+      isSelected && "chosen",
+      isToday && "today",
+      isUnavailable && "not available",
+      isPast && inMonth && "past",
+      isMarked && "confirmed events",
+    ].filter(Boolean).join(", ");
+
     return (
       <div key={key} role="gridcell" aria-selected={isSelected}>
         <button
@@ -147,23 +158,25 @@ export default function MonthCalendar({
           onFocus={() => setFocusedDate(key)}
           onKeyDown={(event) => moveFocus(event, date)}
           onClick={() => onSelectDate(key)}
-          aria-label={`${date.toLocaleDateString("en-CA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}${isUnavailable ? " (unavailable)" : ""}${isMarked ? " (confirmed events)" : ""}`}
+          aria-label={`${date.toLocaleDateString("en-CA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}${status ? ` (${status})` : ""}`}
           className={[
-            "relative aspect-square w-full rounded-lg text-sm transition-colors",
-            !inMonth ? "text-muted/30" : "",
-            isPast && inMonth ? "text-muted/40 cursor-not-allowed" : "",
-            isUnavailable && !isSelected ? "bg-danger-soft/60 text-muted line-through" : "",
+            "relative flex min-h-12 w-full flex-col items-center justify-center rounded-lg text-lg leading-none tabular-nums transition-colors",
+            !inMonth ? "invisible" : "",
+            isPast && inMonth ? "text-muted/60 cursor-not-allowed" : "",
+            isUnavailable && !isSelected ? "bg-raised text-muted line-through decoration-2" : "",
             isUnavailable && disabled ? "cursor-not-allowed" : "",
-            !disabled && !isSelected ? "hover:bg-primary-soft" : "",
-            isSelected ? "bg-primary text-white font-medium" : "",
-            isToday && !isSelected ? "ring-1 ring-primary/50" : "",
+            !disabled && !isSelected ? "font-medium hover:bg-raised" : "",
+            isSelected ? "bg-primary font-semibold text-white ring-2 ring-primary ring-offset-2 ring-offset-card" : "",
+            isToday && !isSelected ? "ring-2 ring-foreground/70" : "",
           ].join(" ")}
         >
+          {isSelected && <Icon name="check" size={14} className="absolute right-1 top-1" />}
           {date.getDate()}
+          {isToday && <span className="mt-0.5 text-[0.7rem] font-semibold no-underline">Today</span>}
           {isMarked && (
             <span
               className={[
-                "absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full",
+                "absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full",
                 isSelected ? "bg-white" : "bg-accent-foreground",
               ].join(" ")}
             />
@@ -173,25 +186,17 @@ export default function MonthCalendar({
     );
   }
 
+  const monthButton = "inline-flex min-h-12 min-w-28 items-center justify-center gap-2 rounded-xl border-2 border-field-border bg-card px-3 text-base font-medium hover:border-foreground hover:bg-raised";
+  const Wrapper = flat ? "div" : Card;
   return (
-    <Card className="p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setViewDate(new Date(year, month - 1, 1))}
-          className="min-h-11 min-w-11 rounded-lg px-2 py-1 text-muted hover:bg-primary-soft hover:text-primary"
-          aria-label="Previous month"
-        >
-          &larr;
+    <Wrapper className={flat ? "" : "p-3 sm:p-4"}>
+      <p id={`${id}-month`} className="font-display text-center text-2xl font-medium" aria-live="polite" aria-atomic="true">{monthLabel}</p>
+      <div className="mb-4 mt-3 flex items-center justify-between gap-2">
+        <button type="button" onClick={() => setViewDate(new Date(year, month - 1, 1))} className={monthButton} aria-label="Previous month">
+          <span aria-hidden="true">←</span> Previous
         </button>
-        <p id={`${id}-month`} className="text-sm font-medium" aria-live="polite" aria-atomic="true">{monthLabel}</p>
-        <button
-          type="button"
-          onClick={() => setViewDate(new Date(year, month + 1, 1))}
-          className="min-h-11 min-w-11 rounded-lg px-2 py-1 text-muted hover:bg-primary-soft hover:text-primary"
-          aria-label="Next month"
-        >
-          &rarr;
+        <button type="button" onClick={() => setViewDate(new Date(year, month + 1, 1))} className={monthButton} aria-label="Next month">
+          Next <span aria-hidden="true">→</span>
         </button>
       </div>
 
@@ -200,9 +205,9 @@ export default function MonthCalendar({
         Home and End move within the week. Page Up and Page Down change month.
       </p>
       <div role="grid" aria-labelledby={`${id}-month`} aria-describedby={`${id}-help`}>
-        <div role="row" className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted">
+        <div role="row" className="grid grid-cols-7 gap-1 text-center text-sm font-semibold text-muted">
           {WEEKDAYS.map((label) => (
-            <div key={label} role="columnheader" aria-label={label} className="py-1">{label.slice(0, 2)}</div>
+            <div key={label} role="columnheader" aria-label={label} className="py-1">{label.slice(0, 3)}</div>
           ))}
         </div>
         <FadeIn key={`${year}-${month}`} className="grid gap-1">
@@ -213,6 +218,12 @@ export default function MonthCalendar({
           ))}
         </FadeIn>
       </div>
-    </Card>
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-base text-muted" aria-label="What the calendar shows">
+        <li className="flex items-center gap-2"><span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-primary text-white"><Icon name="check" size={14} /></span>Chosen</li>
+        <li className="flex items-center gap-2"><span aria-hidden="true" className="h-6 w-6 rounded ring-2 ring-inset ring-foreground/70" />Today</li>
+        <li className="flex items-center gap-2"><span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-raised text-sm line-through">9</span>Not available</li>
+        {markedDates && <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent-foreground" />Confirmed events</li>}
+      </ul>
+    </Wrapper>
   );
 }

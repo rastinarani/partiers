@@ -6,47 +6,47 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ACTIVITIES,
   EVENT_TYPES,
+  isEventType,
   type Activity,
   type EventType,
 } from "@/lib/eventOptions";
 import {
-  DURATION_OPTIONS,
   endsByMidnight,
   findOverlap,
-  formatClock,
-  formatDuration,
-  minutesToTime,
   toRange,
   type TimeRange,
 } from "@/lib/schedule";
-import { todayString } from "@/lib/bookingDates";
+import { formatPartyDate, todayString } from "@/lib/bookingDates";
 import {
   decodeBookingDraft,
   emptyBookingDraft,
   encodeBookingDraft,
   type BookingDraftState,
 } from "@/lib/bookingDraft";
-import { validateBookingInput, validateBookingStep } from "@/lib/validation";
+import {
+  bookingFieldErrors,
+  validateBookingInput,
+  type BookingFieldErrors,
+} from "@/lib/validation";
 import type { BookingDraft } from "@/lib/types";
-import BookingConfirmation, {
-  type BookingSummary,
-} from "./BookingConfirmation";
-import BookingSummaryDetails from "./BookingSummaryDetails";
+import BookingConfirmation, { type BookingSummary } from "./BookingConfirmation";
 import MonthCalendar from "./MonthCalendar";
 import FadeIn from "./motion/FadeIn";
-import { ActivityDot, Button, Card, FormError, Input, Label, Select, Textarea } from "./ui";
+import { ActivityDot, Button, Card, FormError, Textarea } from "./ui";
+import TimePicker, { type AvailabilityStatus } from "./booking/TimePicker";
+import BookingReceipt, { StepSummary } from "./booking/BookingReceipt";
+import { ChoiceButton, FieldError, TextField } from "./booking/fields";
 
-const STEPS = ["Date", "Time", "Event details", "Your info", "Review & send"];
-const TIME_SLOTS = Array.from({ length: 27 }, (_, i) => {
-  const value = minutesToTime(9 * 60 + i * 30);
-  return { value, label: formatClock(value) };
-});
+const STEPS = ["Pick a day", "Pick a time", "About the party", "Your details", "Check and send"];
+/** Fired by "Book this" buttons elsewhere on the page to choose the event type. */
+export const CHOOSE_EVENT = "partiers:choose-event";
 
 interface BookingFormProps {
   defaultParentName?: string;
   defaultContact?: string;
   loggedIn?: boolean;
   blockedDates?: string[];
+  initialEventType?: EventType;
 }
 const subscribeToHydration = () => () => {};
 
@@ -59,7 +59,7 @@ export default function BookingForm(props: BookingFormProps) {
   if (!hydrated)
     return (
       <Card className="p-6">
-        <p role="status">Getting your booking ready…</p>
+        <p role="status" className="text-lg">Getting the booking form ready…</p>
       </Card>
     );
   return (
@@ -75,37 +75,35 @@ function BookingWizard({
   defaultContact = "",
   loggedIn = false,
   blockedDates = [],
+  initialEventType,
 }: BookingFormProps) {
   const protection = usePublicFormProtection("booking");
   const storageKey = `partiers-booking-draft:v1:${loggedIn ? defaultContact : "guest"}`;
   const [initial] = useState(() => {
+    const fresh = () => {
+      const state = emptyBookingDraft(defaultParentName, defaultContact);
+      if (initialEventType) state.values.eventType = initialEventType;
+      return state;
+    };
     try {
-      const saved = decodeBookingDraft(
-        sessionStorage.getItem(storageKey),
-        todayString(),
-      );
-      return {
-        form: saved ?? emptyBookingDraft(defaultParentName, defaultContact),
-        restored: Boolean(saved),
-        storageUnavailable: false,
-      };
+      const saved = decodeBookingDraft(sessionStorage.getItem(storageKey), todayString());
+      if (saved && initialEventType) saved.values.eventType = initialEventType;
+      return { form: saved ?? fresh(), restored: Boolean(saved), storageUnavailable: false };
     } catch {
-      return {
-        form: emptyBookingDraft(defaultParentName, defaultContact),
-        restored: false,
-        storageUnavailable: true,
-      };
+      return { form: fresh(), restored: false, storageUnavailable: true };
     }
   });
   const [form, setForm] = useState(initial.form);
   const { values: draft, step } = form;
-  const [storageUnavailable, setStorageUnavailable] = useState(
-    initial.storageUnavailable,
-  );
+  const [storageUnavailable, setStorageUnavailable] = useState(initial.storageUnavailable);
   const [restored, setRestored] = useState(initial.restored);
+  const [contactMethod, setContactMethod] = useState<"phone" | "email">(
+    draft.contact.includes("@") || (!draft.contact && loggedIn) ? "email" : "phone",
+  );
   const [clearPrompt, setClearPrompt] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({});
   const [submitted, setSubmitted] = useState<BookingSummary | null>(null);
   const [availabilityVersion, setAvailabilityVersion] = useState(0);
   const [availability, setAvailability] = useState<{
@@ -114,21 +112,48 @@ function BookingWizard({
     blocked: boolean;
     failed: boolean;
   } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const top = useRef<HTMLDivElement>(null);
   const errorBox = useRef<HTMLDivElement>(null);
   const shouldFocus = useRef(false);
+  const focusInvalid = useRef(false);
   const sending = useRef(false);
 
   useEffect(() => {
     if (shouldFocus.current) {
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView?.({ block: "start" });
+      top.current?.scrollIntoView?.({ block: "start" });
       shouldFocus.current = false;
     }
   }, [step, submitted]);
   useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    const target = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled), [data-error-anchor]');
+    target?.focus();
+  }, [fieldErrors]);
+  useEffect(() => {
     if (error) errorBox.current?.focus({ preventScroll: true });
   }, [error]);
+
+  useEffect(() => {
+    function choose(event: Event) {
+      const type = (event as CustomEvent<unknown>).detail;
+      if (!isEventType(type)) return;
+      setForm((current) => {
+        const next = { ...current, values: { ...current.values, eventType: type } };
+        try {
+          sessionStorage.setItem(storageKey, encodeBookingDraft(next));
+        } catch {
+          /* Keeping the choice on screen is enough. */
+        }
+        return next;
+      });
+    }
+    window.addEventListener(CHOOSE_EVENT, choose);
+    return () => window.removeEventListener(CHOOSE_EVENT, choose);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!draft.date || submitted) return;
@@ -140,42 +165,29 @@ function BookingWizard({
       })
       .then((data: { taken: TimeRange[]; blocked: boolean }) => {
         if (!controller.signal.aborted)
-          setAvailability({
-            date: draft.date,
-            taken: data.taken,
-            blocked: data.blocked,
-            failed: false,
-          });
+          setAvailability({ date: draft.date, taken: data.taken, blocked: data.blocked, failed: false });
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setAvailability({
-            date: draft.date,
-            taken: [],
-            blocked: false,
-            failed: true,
-          });
+          setAvailability({ date: draft.date, taken: [], blocked: false, failed: true });
       });
     return () => controller.abort();
   }, [draft.date, availabilityVersion, submitted]);
 
-  const currentAvailability =
-    availability?.date === draft.date ? availability : null;
-  const checking = Boolean(draft.date) && !currentAvailability;
-  const dateBlocked =
-    blockedDates.includes(draft.date) || Boolean(currentAvailability?.blocked);
+  const currentAvailability = availability?.date === draft.date ? availability : null;
+  const dateBlocked = blockedDates.includes(draft.date) || Boolean(currentAvailability?.blocked);
+  const status: AvailabilityStatus = dateBlocked
+    ? "blocked"
+    : !currentAvailability
+      ? "checking"
+      : currentAvailability.failed
+        ? "failed"
+        : "ready";
   const taken = currentAvailability?.taken ?? [];
-  const canCheckTimes =
-    Boolean(currentAvailability) &&
-    !currentAvailability?.failed &&
-    !dateBlocked;
   function slotAvailable(time: string) {
-    return (
-      endsByMidnight(time, draft.durationMinutes) &&
-      !findOverlap(toRange(time, draft.durationMinutes), taken)
-    );
+    return endsByMidnight(time, draft.durationMinutes) && !findOverlap(toRange(time, draft.durationMinutes), taken);
   }
-  const timeUnavailable = Boolean(draft.time) && !slotAvailable(draft.time);
+  const timeUnavailable = Boolean(draft.time) && status === "ready" && !slotAvailable(draft.time);
   const request = validateBookingInput({
     ...draft,
     notes: draft.notes.trim(),
@@ -191,56 +203,63 @@ function BookingWizard({
       setStorageUnavailable(true);
     }
   }
-  function update<K extends keyof BookingDraft>(
-    key: K,
-    value: BookingDraft[K],
-  ) {
+  function update<K extends keyof BookingDraft>(key: K, value: BookingDraft[K]) {
     setError("");
+    setFieldErrors((errors) => {
+      if (!errors[key]) return errors;
+      const rest = { ...errors };
+      delete rest[key];
+      return rest;
+    });
     save({
       step,
-      values: {
-        ...draft,
-        [key]: value,
-        ...(key === "date" ? { time: "" } : {}),
-      },
+      values: { ...draft, [key]: value, ...(key === "date" ? { time: "" } : {}) },
     });
+  }
+  function retryAvailability() {
+    setAvailability(null);
+    setAvailabilityVersion((version) => version + 1);
   }
   function go(nextStep: number) {
     setError("");
+    setFieldErrors({});
     setClearPrompt(false);
     shouldFocus.current = true;
     save({ ...form, values: draft, step: nextStep });
   }
-  function check(nextStep: number) {
-    if (nextStep <= 1 && dateBlocked) return "Sorry, we're not available that day. Please pick another date.";
-    if (nextStep === 1 && !canCheckTimes) return "Please wait for availability, or retry the check below.";
-    const invalid = validateBookingStep(nextStep, draft, todayString());
-    if (invalid) return invalid;
-    if (nextStep === 1 && timeUnavailable) return "That time doesn't fit. Please pick another time or a shorter event.";
-    return null;
+  /** Problems with one step, including the ones only the live availability check knows about. */
+  function problems(checkStep: number): BookingFieldErrors {
+    const errors = bookingFieldErrors(checkStep, draft, todayString());
+    if (checkStep === 0 && !errors.date && dateBlocked)
+      errors.date = "Sorry, we’re not available that day. Please pick another day.";
+    if (checkStep === 1 && !errors.time) {
+      if (status === "checking") errors.time = "Still checking which times are free. Please wait a moment.";
+      else if (status === "failed") errors.time = "We couldn’t check which times are free. Please press Try again.";
+      else if (timeUnavailable) errors.time = "That time is taken now. Please pick another time or a shorter party.";
+    }
+    return errors;
+  }
+  function showProblems(atStep: number, errors: BookingFieldErrors) {
+    if (atStep !== step) go(atStep);
+    focusInvalid.current = true;
+    setFieldErrors(errors);
+    setError("");
   }
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current || busy || (step === 4 && !protection.ready)) return;
     if (step < 4) {
-      const invalid = check(step);
-      if (invalid) {
-        setError(invalid);
-        return;
-      }
+      const errors = problems(step);
+      if (Object.keys(errors).length) return showProblems(step, errors);
       go(step + 1);
       return;
     }
     for (let earlier = 0; earlier < 4; earlier++) {
-      const invalid = check(earlier);
-      if (invalid) {
-        go(earlier);
-        setError(invalid);
-        return;
-      }
+      const errors = problems(earlier);
+      if (Object.keys(errors).length) return showProblems(earlier, errors);
     }
     if (!request) {
-      setError("Please check your details before sending.");
+      setError("Something in your request needs another look. Please use the Edit buttons to check it.");
       return;
     }
     sending.current = true;
@@ -258,13 +277,10 @@ function BookingWizard({
       if (!res.ok) {
         if (res.status === 400) protection.retry();
         if (res.status === 409) {
-          setAvailability(null);
-          setAvailabilityVersion((version) => version + 1);
+          retryAvailability();
           go(1);
         }
-        throw new Error(
-          data.error || "Couldn't send your request. Please try again.",
-        );
+        throw new Error(data.error || "We couldn’t send your request. Please try again.");
       }
       setSubmitted({ ...request, referenceCode: data.referenceCode });
       shouldFocus.current = true;
@@ -275,9 +291,9 @@ function BookingWizard({
       }
     } catch (reason) {
       setError(
-        reason instanceof Error
-          ? reason.message
-          : "Couldn't connect. Please try again.",
+        reason instanceof TypeError || !(reason instanceof Error)
+          ? "We couldn’t reach our website. Please check your internet connection and press Send again. Your details are still here."
+          : reason.message,
       );
     } finally {
       sending.current = false;
@@ -294,457 +310,318 @@ function BookingWizard({
     setForm(emptyBookingDraft(defaultParentName, defaultContact));
     setSubmitted(null);
     setError("");
+    setFieldErrors({});
     setRestored(false);
     setClearPrompt(false);
     shouldFocus.current = true;
   }
 
   if (submitted)
-    return (
-        <BookingConfirmation
-          summary={submitted}
-          loggedIn={loggedIn}
-          onReset={reset}
-        />
-    );
+    return <BookingConfirmation summary={submitted} loggedIn={loggedIn} onReset={reset} />;
 
+  const contactIsEmail = contactMethod === "email";
   return (
-    <Card className="p-5 sm:p-8">
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        aria-labelledby="booking-step-title"
-        className="space-y-6"
-      >
+    <Card className="p-4 sm:p-8">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate aria-labelledby="booking-step-title" className="space-y-6">
         <PublicFormProtection protection={protection} />
-        <nav aria-label="Booking progress">
-          <ol className="grid grid-cols-5 gap-1 text-center text-xs sm:gap-3 sm:text-sm">
-            {STEPS.map((label, index) => (
-              <li
-                key={label}
-                aria-current={index === step ? "step" : undefined}
-              >
-                <button
-                  type="button"
-                  disabled={busy || index >= step}
-                  onClick={() => go(index)}
-                  className={`w-full rounded-xl px-1 py-2 focus-visible:outline-2 focus-visible:outline-primary ${index === step ? "bg-primary-soft font-medium text-primary" : "text-muted"}`}
-                >
-                  <span className="mb-1 block font-medium">{index + 1}</span>
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div>
-          <p className="text-sm text-muted">
+        <div ref={top} className="scroll-mt-24">
+          <p className="text-base font-semibold text-muted">
             Step {step + 1} of {STEPS.length}
           </p>
-          <h2
+          <div aria-hidden="true" className="mt-2 flex gap-1.5">
+            {STEPS.map((label, index) => (
+              <span key={label} className={`h-2 flex-1 rounded-full ${index <= step ? "bg-primary" : "bg-raised"}`} />
+            ))}
+          </div>
+          <h3
             id="booking-step-title"
             ref={heading}
             tabIndex={-1}
-            className="mt-1 scroll-mt-24 rounded-lg text-2xl font-medium"
+            className="mt-4 rounded-lg text-3xl font-medium"
           >
             {STEPS[step]}
-          </h2>
-          <p className="mt-2 text-xs text-muted" role="status">
-            {storageUnavailable
-              ? "Your browser couldn't save your progress. Keep this page open until you send your request."
-              : restored
-                ? "Your saved draft is back. Please check it before sending."
-                : "Your progress is saved in this tab for up to a day. You can clear it below."}
-          </p>
+          </h3>
+          {(storageUnavailable || restored || step === 0) && (
+            <p className="mt-2 text-base text-muted" role="status">
+              {storageUnavailable
+                ? "Your browser couldn't save your progress. Keep this page open until you send your request."
+                : restored
+                  ? "Welcome back. We kept what you entered last time. Please check it before sending."
+                  : "What you enter is saved on this device, so you can come back to it later."}
+            </p>
+          )}
         </div>
+        {step > 0 && step < 4 && <StepSummary draft={draft} />}
         <fieldset disabled={busy} className="min-w-0 space-y-6">
           <legend className="sr-only">{STEPS[step]}</legend>
-          <FadeIn key={step} className="space-y-5">
+          <FadeIn key={step} className="space-y-6">
             {step === 0 && (
               <>
-                <p className="text-sm text-muted">
-                  Choose a day for your event. Crossed-out dates are
-                  unavailable.
-                </p>
-                <div className="max-w-md">
+                <p className="text-lg">Which day would you like the party? Days we can’t do are crossed out.</p>
+                <div className="max-w-lg">
                   <MonthCalendar
+                    flat
                     selectedDate={draft.date}
                     onSelectDate={(value) => update("date", value)}
                     unavailableDates={new Set(blockedDates)}
                   />
                 </div>
-                {draft.date && (
-                  <p className="text-sm font-medium">
-                    Selected:{" "}
-                    {new Date(`${draft.date}T12:00:00`).toLocaleDateString(
-                      "en-CA",
-                      {
-                        weekday: "long",
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      },
-                    )}
+                {draft.date && !fieldErrors.date && (
+                  <p className="text-lg font-semibold" role="status">
+                    You picked {formatPartyDate(draft.date, true)}.
                   </p>
                 )}
-                {dateBlocked && (
-                  <p className="text-sm text-danger">
-                    Sorry, we’re not available that day. Please choose another
-                    date.
-                  </p>
+                {fieldErrors.date && (
+                  <div data-error-anchor tabIndex={-1}>
+                    <FieldError id="date-error" message={fieldErrors.date} />
+                  </div>
                 )}
               </>
             )}
             {step === 1 && (
-              <>
-                <p className="text-sm text-muted">
-                  Choose a start time and how long you’d like us to stay.
-                </p>
-                {checking && <p role="status">Checking available times…</p>}
-                {currentAvailability?.failed && (
-                  <div role="alert" className="space-y-2">
-                    <p>We couldn’t check availability. Please try again.</p>
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setAvailability(null);
-                        setAvailabilityVersion((version) => version + 1);
-                      }}
-                    >
-                      Retry availability
-                    </Button>
-                  </div>
-                )}
-                {dateBlocked && (
-                  <p className="text-sm text-danger">
-                    This date is unavailable. Go back and pick another day.
-                  </p>
-                )}
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="duration">How long?</Label>
-                    <Select
-                      id="duration"
-                      size="lg"
-                      value={draft.durationMinutes}
-                      onChange={(event) =>
-                        update("durationMinutes", Number(event.target.value))
-                      }
-                    >
-                      {DURATION_OPTIONS.map((duration) => (
-                        <option key={duration} value={duration}>
-                          {formatDuration(duration)}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="time">Start time</Label>
-                    <Select
-                      id="time"
-                      size="lg"
-                      disabled={!canCheckTimes}
-                      value={draft.time}
-                      onChange={(event) => update("time", event.target.value)}
-                    >
-                      <option value="" disabled>
-                        Select a time…
-                      </option>
-                      {TIME_SLOTS.map((slot) => (
-                        <option
-                          key={slot.value}
-                          value={slot.value}
-                          disabled={!slotAvailable(slot.value)}
-                        >
-                          {slot.label}
-                          {slotAvailable(slot.value) ? "" : " (unavailable)"}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                </div>
-                {taken.length > 0 && (
-                  <p className="text-xs text-muted">
-                    Already booked:{" "}
-                    {taken
-                      .map(
-                        (range) =>
-                          `${formatClock(range.start)}–${formatClock(range.end)}`,
-                      )
-                      .join(", ")}
-                  </p>
-                )}
-                {timeUnavailable && (
-                  <p className="text-sm text-danger">
-                    That time doesn’t fit. Please pick another start time or a
-                    shorter event.
-                  </p>
-                )}
-              </>
+              <TimePicker
+                durationMinutes={draft.durationMinutes}
+                time={draft.time}
+                status={status}
+                isAvailable={slotAvailable}
+                onDuration={(minutes) => update("durationMinutes", minutes)}
+                onTime={(time) => update("time", time)}
+                onRetry={retryAvailability}
+                onPickAnotherDay={() => go(0)}
+                durationError={fieldErrors.durationMinutes}
+                timeError={fieldErrors.time ?? (timeUnavailable ? "That time doesn’t fit with this length. Please pick another time or a shorter party." : undefined)}
+              />
             )}
             {step === 2 && (
               <>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="eventType">What kind of event?</Label>
-                    <Select
-                      id="eventType"
-                      size="lg"
-                      value={draft.eventType}
-                      onChange={(event) =>
-                        update("eventType", event.target.value as EventType)
-                      }
-                    >
-                      <option value="" disabled>
-                        Choose one…
-                      </option>
-                      {Object.entries(EVENT_TYPES).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </Select>
+                <fieldset aria-describedby={fieldErrors.eventType ? "eventType-error" : undefined}>
+                  <legend className="mb-3 text-lg font-semibold">What kind of party is it?</legend>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {(Object.entries(EVENT_TYPES) as [EventType, string][]).map(([value, label]) => (
+                      <ChoiceButton
+                        key={value}
+                        name="eventType"
+                        checked={draft.eventType === value}
+                        invalid={Boolean(fieldErrors.eventType)}
+                        onChange={() => update("eventType", value)}
+                      >
+                        {label}
+                      </ChoiceButton>
+                    ))}
                   </div>
-                  <Field
-                    id="location"
-                    label="Address or general area"
-                    value={draft.location}
-                    onChange={(value) => update("location", value)}
-                    maxLength={200}
-                    placeholder="123 Maple St, or near High Park"
-                  />
-                </div>
+                  <FieldError id="eventType-error" message={fieldErrors.eventType} />
+                </fieldset>
+                <TextField
+                  id="location"
+                  label="Where is the party?"
+                  hint="A street address, or just the neighbourhood for now."
+                  value={draft.location}
+                  error={fieldErrors.location}
+                  onValueChange={(value) => update("location", value)}
+                  maxLength={200}
+                  autoComplete="street-address"
+                />
                 <fieldset>
-                  <legend className="mb-2 text-sm font-medium">
-                    Activities you’d like (pick any)
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {(Object.entries(ACTIVITIES) as [Activity, string][]).map(
-                      ([value, label]) => {
-                        const checked = draft.activities.includes(value);
-                        return (
-                          <label
-                            key={value}
-                            className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 ${checked ? "border-foreground bg-raised text-foreground" : "border-field-border hover:bg-raised"}`}
-                          >
-                            <input
-                              type="checkbox"
-                              className="sr-only"
-                              checked={checked}
-                              onChange={() =>
-                                update(
-                                  "activities",
-                                  checked
-                                    ? draft.activities.filter(
-                                        (activity) => activity !== value,
-                                      )
-                                    : [...draft.activities, value],
-                                )
-                              }
-                            />
+                  <legend className="mb-1 text-lg font-semibold">Which activities would you like?</legend>
+                  <p className="mb-3 text-base text-muted">Pick as many as you like, or none and we’ll suggest some.</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {(Object.entries(ACTIVITIES) as [Activity, string][]).map(([value, label]) => {
+                      const checked = draft.activities.includes(value);
+                      return (
+                        <ChoiceButton
+                          key={value}
+                          type="checkbox"
+                          name="activities"
+                          checked={checked}
+                          onChange={() =>
+                            update(
+                              "activities",
+                              checked ? draft.activities.filter((activity) => activity !== value) : [...draft.activities, value],
+                            )
+                          }
+                        >
+                          <span className="flex items-center gap-2">
                             <ActivityDot activity={value} />
                             {label}
-                          </label>
-                        );
-                      },
-                    )}
+                          </span>
+                        </ChoiceButton>
+                      );
+                    })}
                   </div>
                 </fieldset>
                 <div>
-                  <Label htmlFor="notes">
-                    Anything we should know? (optional)
-                  </Label>
+                  <label htmlFor="notes" className="mb-1 block text-lg font-semibold">
+                    Anything else we should know? <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <p id="notes-hint" className="mb-2 text-base text-muted">Allergies, a theme, favourite games, or anything else.</p>
                   <Textarea
                     id="notes"
                     size="lg"
-                    rows={3}
+                    rows={4}
                     maxLength={1000}
+                    aria-describedby="notes-hint"
                     value={draft.notes}
                     onChange={(event) => update("notes", event.target.value)}
-                    placeholder="Allergies, favorite games or party theme"
                   />
                 </div>
               </>
             )}
             {step === 3 && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field
+              <div className="grid gap-6 sm:grid-cols-2">
+                <TextField
                   id="parentName"
                   label="Your name"
                   value={draft.parentName}
-                  onChange={(value) => update("parentName", value)}
+                  error={fieldErrors.parentName}
+                  onValueChange={(value) => update("parentName", value)}
                   maxLength={100}
                   autoComplete="name"
                 />
-                <Field
-                  id="contact"
-                  label="Phone or email"
-                  value={draft.contact}
-                  onChange={(value) => update("contact", value)}
-                  maxLength={150}
-                />
-                <Field
+                <div className="sm:col-span-2">
+                  <fieldset>
+                    <legend className="mb-2 text-lg font-semibold">How should we reach you?</legend>
+                    <div className="grid max-w-sm grid-cols-2 gap-2">
+                      {(["phone", "email"] as const).map((method) => (
+                        <ChoiceButton
+                          key={method}
+                          name="contactMethod"
+                          checked={contactMethod === method}
+                          onChange={() => {
+                            setContactMethod(method);
+                            if (draft.contact && draft.contact.includes("@") !== (method === "email")) update("contact", "");
+                          }}
+                        >
+                          {method === "phone" ? "Phone" : "Email"}
+                        </ChoiceButton>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <TextField
+                    key={contactMethod}
+                    id="contact"
+                    className="mt-4 sm:max-w-md"
+                    label={contactIsEmail ? "Email address" : "Phone number"}
+                    hint="We’ll only use it to talk about your party."
+                    type={contactIsEmail ? "email" : "tel"}
+                    inputMode={contactIsEmail ? "email" : "tel"}
+                    autoComplete={contactIsEmail ? "email" : "tel"}
+                    spellCheck={false}
+                    value={draft.contact}
+                    error={fieldErrors.contact}
+                    onValueChange={(value) => update("contact", value)}
+                    maxLength={150}
+                  />
+                </div>
+                <TextField
                   id="childName"
-                  label="Child's name"
+                  label="Child’s name"
+                  hint="The birthday child, or one of the kids."
                   value={draft.childName}
-                  onChange={(value) => update("childName", value)}
+                  error={fieldErrors.childName}
+                  onValueChange={(value) => update("childName", value)}
                   maxLength={100}
+                  autoComplete="off"
                 />
-                <Field
+                <TextField
                   id="childAge"
-                  label="Child's age"
+                  label="Child’s age"
+                  hint="In years. Use 0 for a baby."
                   value={draft.childAge}
-                  onChange={(value) => update("childAge", value)}
-                  type="number"
-                  min={0}
-                  max={17}
+                  error={fieldErrors.childAge}
+                  onValueChange={(value) => update("childAge", value)}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  autoComplete="off"
                 />
-                <Field
+                <TextField
                   id="numberOfChildren"
-                  label="Number of children"
+                  label="How many children in all?"
+                  hint="Counting the birthday child. 1 to 50."
                   value={draft.numberOfChildren}
-                  onChange={(value) => update("numberOfChildren", value)}
-                  type="number"
-                  min={1}
-                  max={50}
+                  error={fieldErrors.numberOfChildren}
+                  onValueChange={(value) => update("numberOfChildren", value)}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  autoComplete="off"
                 />
               </div>
             )}
             {step === 4 && (
               <>
-                <p className="text-sm text-muted">
-                  Check your request below. Nothing is booked until we confirm,
-                  and no payment is needed now.
+                <p className="text-lg">
+                  Here’s your request. Nothing is booked and nothing is paid until we contact you to confirm.
                 </p>
-                {checking && <p role="status">Checking available times…</p>}
-                {currentAvailability?.failed && (
-                  <div role="alert" className="space-y-2">
-                    <p>
-                      We couldn’t check availability. Please try again before
-                      sending.
+                {status === "checking" && <p role="status" className="text-base text-muted">Checking the time is still free…</p>}
+                {(status === "failed" || status === "blocked" || timeUnavailable) && (
+                  <div role="alert" className="space-y-3 rounded-xl border-2 border-danger/40 bg-danger-soft p-4">
+                    <p className="text-base text-danger">
+                      {status === "failed"
+                        ? "We couldn’t check the time is still free."
+                        : status === "blocked"
+                          ? "Sorry, we’re not available that day any more. Please pick another day."
+                          : "That time was taken a moment ago. Please pick another time."}
                     </p>
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setAvailability(null);
-                        setAvailabilityVersion((version) => version + 1);
-                      }}
-                    >
-                      Retry availability
-                    </Button>
+                    {status === "failed" ? (
+                      <Button variant="secondary" onClick={retryAvailability}>Try again</Button>
+                    ) : (
+                      <Button variant="secondary" onClick={() => go(status === "blocked" ? 0 : 1)}>
+                        {status === "blocked" ? "Pick another day" : "Pick another time"}
+                      </Button>
+                    )}
                   </div>
                 )}
-                {dateBlocked && (
-                  <p className="text-sm text-danger">
-                    This date is unavailable. Use Edit date to choose another
-                    day.
-                  </p>
-                )}
-                {request && <BookingSummaryDetails summary={request} />}
-                <div className="flex flex-wrap gap-2">
-                  {["date", "time", "event", "your info"].map(
-                    (label, index) => (
-                      <Button
-                        key={label}
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => go(index)}
-                      >
-                        Edit {label}
-                      </Button>
-                    ),
-                  )}
-                </div>
+                <BookingReceipt draft={draft} onEdit={go} />
               </>
             )}
           </FadeIn>
           {error && (
             <div ref={errorBox} tabIndex={-1}>
-              <FormError role="alert">{error}</FormError>
+              <FormError role="alert" className="text-base">{error}</FormError>
             </div>
           )}
-          <div className="flex flex-wrap gap-3 border-t border-card-border pt-5">
+          <div className="flex flex-col-reverse gap-3 border-t border-card-border pt-6 sm:flex-row sm:items-center">
             {step > 0 && (
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => go(step - 1)}
-              >
-                Back
+              <Button variant="secondary" size="lg" onClick={() => go(step - 1)}>
+                <span aria-hidden="true">←</span>&nbsp;Back
               </Button>
             )}
             <Button
               type="submit"
               size="lg"
-              className="flex-1 sm:flex-none"
-              disabled={busy || (step === 4 && (!canCheckTimes || !protection.ready))}
+              className="sm:ml-auto sm:min-w-56"
+              disabled={busy || (step === 4 && (status !== "ready" || timeUnavailable || !protection.ready))}
             >
-              {busy
-                ? "Sending request…"
-                : step === 4
-                  ? "Send booking request"
-                  : "Next"}
+              {busy ? "Sending your request…" : step === 4 ? "Send my request" : "Next"}
             </Button>
           </div>
         </fieldset>
-        <div className="border-t border-card-border pt-4 text-sm">
+        <div className="pt-2 text-base">
           {clearPrompt ? (
-            <div className="space-y-2">
-              <p>Clear this draft and start again?</p>
-              <div className="flex gap-2">
-                <Button
-                  variant="danger"
-                  size="xs"
-                  disabled={busy}
-                  onClick={reset}
-                >
-                  Yes, clear draft
+            <div className="space-y-3 rounded-xl border-2 border-card-border p-4" role="group" aria-labelledby="clear-question">
+              <p id="clear-question" className="font-medium">Clear everything you’ve entered and start again?</p>
+              <div className="flex flex-wrap gap-3">
+                <Button variant="secondary" size="sm" autoFocus onClick={() => setClearPrompt(false)}>
+                  No, keep it
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => setClearPrompt(false)}
-                >
-                  Keep draft
+                <Button variant="danger" size="sm" disabled={busy} onClick={reset}>
+                  Yes, clear it
                 </Button>
               </div>
             </div>
           ) : (
             <button
               type="button"
-              className="text-muted underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-foreground"
               disabled={busy}
               onClick={() => setClearPrompt(true)}
             >
-              Clear draft
+              Start over
             </button>
           )}
         </div>
       </form>
     </Card>
-  );
-}
-
-function Field({
-  id,
-  label,
-  onChange,
-  ...props
-}: {
-  id: string;
-  label: string;
-  onChange: (value: string) => void;
-} & Omit<React.ComponentProps<typeof Input>, "onChange" | "id">) {
-  return (
-    <div>
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        {...props}
-        id={id}
-        size="lg"
-        required
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
   );
 }

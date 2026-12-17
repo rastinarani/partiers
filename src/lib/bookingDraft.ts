@@ -1,4 +1,4 @@
-import { DEFAULT_DURATION, isDuration } from "./schedule";
+import { DEFAULT_DURATION, isBookableStartTime, isDuration } from "./schedule";
 import { isActivity, isEventType } from "./eventOptions";
 import { validateBookingStep } from "./validation";
 import type { BookingDraft } from "./types";
@@ -90,6 +90,8 @@ export function decodeBookingDraft(
         values[key] = saved.values[key];
       }
     }
+    // Start times outside current business hours (e.g. from an older draft) must be picked again.
+    if (values.time && !isBookableStartTime(values.time)) values.time = "";
     let step = saved.step;
     for (let earlier = 0; earlier < step; earlier++) {
       if (validateBookingStep(earlier, values, today)) {

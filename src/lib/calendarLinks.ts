@@ -6,7 +6,7 @@ import { SERVICE_TIME_ZONE } from "./bookingDates";
 import { timeToMinutes } from "./schedule";
 import type { Booking } from "./types";
 
-type CalendarBooking = Pick<
+export type CalendarBooking = Pick<
   Booking,
   "_id" | "date" | "time" | "durationMinutes" | "childName" | "eventType" | "location" | "activities" | "referenceCode"
 >;
@@ -43,11 +43,11 @@ export function eventDescription(booking: CalendarBooking): string {
   return lines.join("\n");
 }
 
-export function googleCalendarUrl(booking: CalendarBooking): string {
+export function googleCalendarUrl(booking: CalendarBooking, { tentative = false }: { tentative?: boolean } = {}): string {
   const [start, end] = calendarStamps(booking.date, booking.time, booking.durationMinutes);
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: eventTitle(booking),
+    text: `${tentative ? "Requested: " : ""}${eventTitle(booking)}`,
     dates: `${start}/${end}`,
     ctz: SERVICE_TIME_ZONE,
     details: eventDescription(booking),
@@ -60,8 +60,13 @@ function escapeIcs(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
-export function icsContent(booking: CalendarBooking, now: Date = new Date()): string {
+export function icsContent(
+  booking: CalendarBooking,
+  now: Date = new Date(),
+  { tentative = false }: { tentative?: boolean } = {},
+): string {
   const [start, end] = calendarStamps(booking.date, booking.time, booking.durationMinutes);
+  const title = `${tentative ? "Requested: " : ""}${eventTitle(booking)}`;
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lines = [
     "BEGIN:VCALENDAR",
@@ -73,7 +78,8 @@ export function icsContent(booking: CalendarBooking, now: Date = new Date()): st
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=${SERVICE_TIME_ZONE}:${start}`,
     `DTEND;TZID=${SERVICE_TIME_ZONE}:${end}`,
-    `SUMMARY:${escapeIcs(eventTitle(booking))}`,
+    `SUMMARY:${escapeIcs(title)}`,
+    ...(tentative ? ["STATUS:TENTATIVE"] : []),
     `DESCRIPTION:${escapeIcs(eventDescription(booking))}`,
     ...(booking.location ? [`LOCATION:${escapeIcs(booking.location)}`] : []),
     "END:VEVENT",
