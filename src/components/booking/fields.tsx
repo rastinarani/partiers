@@ -80,6 +80,7 @@ export function TextField({
       <Input
         {...props}
         id={id}
+        name={id}
         size="lg"
         required
         aria-invalid={error ? true : undefined}

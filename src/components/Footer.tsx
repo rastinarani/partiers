@@ -9,7 +9,7 @@ export default function Footer() {
         <div>
           <p className="font-display mb-3 flex items-center gap-2.5 text-lg font-medium text-foreground">
             <LogoMark />
-            Partiers
+            <span translate="no">Partiers</span>
           </p>
           <p className="max-w-xs">Games, crafts and happy memories for your next kids’ event.</p>
           <p className="mt-3">Serving Metro Vancouver</p>

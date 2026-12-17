@@ -57,7 +57,7 @@ async function showAccount(token) {
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${baseURL}/account`);
-  await expect(page.getByRole("heading", { name: "Hi, Session check!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hi, Session check" })).toBeVisible();
   return page;
 }
 try {
@@ -121,7 +121,7 @@ try {
     await page.goto(`${baseURL}/account`);
     await page.waitForURL(/\/login\?next=/);
     await page.goto(`${baseURL}/`);
-    await expect(page.getByText("to keep track of your bookings.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("if you’d like to see your bookings later.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "My account: Session check" })).toHaveCount(0);
   }
   // Every real admin surface rejects customer cookies and signed unknown-admin sessions.

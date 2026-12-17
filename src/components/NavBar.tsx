@@ -20,7 +20,7 @@ export default async function NavBar() {
           className="font-display flex min-h-11 shrink-0 items-center gap-2.5 text-xl font-medium tracking-tight"
         >
           <LogoMark />
-          Partiers
+          <span translate="no">Partiers</span>
         </Link>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2 lg:gap-3">
           <Navigation userName={user?.name} />

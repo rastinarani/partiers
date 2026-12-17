@@ -98,7 +98,7 @@ export default function Navigation({ userName }: { userName?: string }) {
         data-motion="drawer"
         initial={reduced ? false : { x: "100%" }} animate={{ x: 0 }}
         transition={{ type: "tween", duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="ml-auto flex h-full w-[min(22rem,90%)] flex-col overflow-y-auto bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
+        className="ml-auto flex h-full w-[min(22rem,90%)] flex-col overflow-y-auto overscroll-contain bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
         <div className="mb-6 flex items-center justify-between gap-3">
           <h2 id="mobile-menu-title" className="text-2xl">Menu</h2>
           <Button variant="secondary" size="sm" onClick={close} autoFocus aria-label="Close menu" className="gap-2"><Icon name="close" size={18} />Close</Button>

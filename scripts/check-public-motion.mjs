@@ -60,17 +60,6 @@ try {
       reducedMotion === "no-preference",
       "About entrance follows the motion preference",
     );
-    const card = page.locator('[data-motion="hover"]').first();
-    await card.hover();
-    await page.waitForTimeout(250);
-    const lifted = await card.evaluate(
-      (el) => new DOMMatrix(getComputedStyle(el).transform).m42 < -2,
-    );
-    assert.equal(
-      lifted,
-      reducedMotion === "no-preference",
-      "About hover follows the motion preference",
-    );
     await page.goto(`${baseURL}/reviews`);
     await page.waitForLoadState("networkidle");
     for (const id of ids.slice(0, 3))
@@ -88,7 +77,7 @@ try {
     assert.equal(
       await page
         .getByRole("heading", {
-          name: "Activities for your kind of get-together",
+          name: "What’s included",
         })
         .isVisible(),
       true,
@@ -103,9 +92,7 @@ try {
         await page.getByText(`Motion check ${id}`, { exact: true }).count(),
         0,
       );
-    const question = page.getByText("Do I need to pay when I book?", {
-      exact: true,
-    });
+    const question = page.locator("summary", { hasText: "Do I need to pay when I book?" });
     const faq = page
       .locator("details")
       .filter({ hasText: "Do I need to pay when I book?" });
@@ -115,7 +102,9 @@ try {
     await page.keyboard.press("Enter");
     assert.equal(await faq.getAttribute("open"), null);
     await page
-      .getByRole("link", { name: "Plan your party", exact: true })
+      .getByRole("link", { name: "Book a party", exact: true })
+      .filter({ visible: true })
+      .first()
       .click();
     await page.waitForURL((url) => url.hash === "#booking");
     await page.getByRole("button", { name: "Next month" }).click();
@@ -160,7 +149,7 @@ try {
   );
   await noJs.close();
   console.log(
-    "PASS: public entrances, review stagger, About hover, calendar use, reduced motion, phone layout and no-JavaScript content.",
+    "PASS: public entrances, review stagger, calendar use, reduced motion, phone layout and no-JavaScript content.",
   );
 } finally {
   try {

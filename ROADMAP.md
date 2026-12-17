@@ -944,3 +944,18 @@ Add one line per finished step: date, step, commit, notes.
   clicks after "Plan your party" flaky).
 
 - 2026-12-16 — Unslop design pass: warm paper palette, solid violet buttons, flat logo mark, line icons instead of emoji, activity marker dots, new hero and sections, quieter motion. Booking form, account and admin share the same styles.
+
+- 2026-12-16 — UX overhaul for older visitors (branch `ux-overhaul`, plan in
+  `docs/superpowers/plans/2026-12-16-ux-overhaul.md`). Booking form moved under
+  the hero; phone-only sticky "Book a party" bar; 18px base text with a
+  remembered "Larger text" toggle; AAA contrast on body and secondary text;
+  44px+ targets. Wizard: 48px calendar days with Today/Chosen/Not available
+  marked in words, time buttons grouped Morning/Afternoon/Evening, business
+  hours 9:00 AM–6:00 PM in `BUSINESS_HOURS` (owner decision), summary line,
+  inline field errors with focus, phone/email keyboards, receipt with Edit
+  buttons, warm confirmation with tentative .ics. Contact must be a phone
+  number or email (browser + API). "What's included" comparison with Book this
+  prefill, email-us box, bigger FAQ, honest reviews empty state, corrected
+  public email (`nikkitheawesome@gmail.com`). Stale end-to-end scripts updated;
+  all ten isolated checks pass. Owner TODOs: phone number in
+  `src/lib/siteContact.ts`, usual reply time for the confirmation screen.

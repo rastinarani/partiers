@@ -35,7 +35,7 @@ export default function BookingConfirmation({
           <Icon name="check" size={32} />
         </div>
         <h3 ref={heading} tabIndex={-1} className="rounded-lg text-3xl font-medium sm:text-4xl">
-          Thank you, {firstName}! Your request is in.
+          Thank you, {firstName}. Your request is in
         </h3>
         <p className="mx-auto mt-4 max-w-xl text-lg">
           {formatPartyDate(s.date, true)}, {formatTimeSpan(s.time, s.durationMinutes)}, for {s.childName}.

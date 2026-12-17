@@ -90,7 +90,7 @@ export default function ChangePasswordForm() {
 
         <div className="flex items-center gap-3">
           <Button type="submit" variant="ink" disabled={status === "saving"}>
-            {status === "saving" ? "Saving..." : "Change password"}
+            {status === "saving" ? "Saving…" : "Change password"}
           </Button>
           {status === "saved" && (
             <span className="text-base font-medium text-success" role="status">

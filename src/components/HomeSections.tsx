@@ -120,7 +120,7 @@ export function HomeIncluded() {
       <SectionHeading
         id="included-title"
         title="What’s included"
-        description="Three kinds of get-together, the activities families often pick for each, and what comes with every party."
+        description="Three kinds of get-together, the activities that suit each one, and what comes with every party."
       />
       <ul className="grid gap-x-8 gap-y-3 rounded-2xl bg-raised p-5 text-lg sm:grid-cols-2 sm:p-6">
         {everyParty.map((item) => (
@@ -137,7 +137,7 @@ export function HomeIncluded() {
           <Card key={party.type} className="p-5">
             <h3 className="text-2xl">{party.title}</h3>
             <p className="mt-2 text-lg">{party.bestFor}</p>
-            <p className="mt-4 text-base font-semibold text-muted">Families often pick</p>
+            <p className="mt-4 text-base font-semibold text-muted">Activities that suit it</p>
             <div className="mt-2 text-lg"><Picks picks={party.picks} /></div>
             <div className="mt-5"><BookThisButton eventType={party.type} label={party.title} /></div>
           </Card>
@@ -165,7 +165,7 @@ export function HomeIncluded() {
             ))}
           </tr>
           <tr>
-            <th scope="row" className="border-b border-card-border p-5 align-top text-base font-semibold text-muted">Families often pick</th>
+            <th scope="row" className="border-b border-card-border p-5 align-top text-base font-semibold text-muted">Activities that suit it</th>
             {partyTypes.map((party) => (
               <td key={party.type} className="border-b border-l border-card-border p-5 align-top"><Picks picks={party.picks} /></td>
             ))}

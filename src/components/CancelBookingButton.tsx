@@ -40,7 +40,7 @@ export default function CancelBookingButton({ bookingId }: { bookingId: string }
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-base font-medium">Are you sure?</span>
       <Button variant="danger" size="xs" disabled={busy} onClick={cancel}>
-        {busy ? "Cancelling..." : "Yes, cancel"}
+        {busy ? "Cancelling…" : "Yes, cancel"}
       </Button>
       <Button variant="secondary" size="xs" disabled={busy} onClick={() => setConfirming(false)}>
         Keep it

@@ -40,7 +40,8 @@ export default function StickyBookBar() {
     <>
       {/* Room under the footer so the bar never hides its last links. */}
       <div aria-hidden="true" className="h-24 sm:hidden" />
-      <div
+      <nav
+        aria-label="Quick booking"
         data-sticky-book
         hidden={covered}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(31,27,22,0.08)] sm:hidden"
@@ -48,7 +49,7 @@ export default function StickyBookBar() {
         <a href={pathname === "/" ? "#booking" : "/#booking"} className={buttonClasses({ size: "lg", className: "w-full" })}>
           Book a party
         </a>
-      </div>
+      </nav>
     </>
   );
 }

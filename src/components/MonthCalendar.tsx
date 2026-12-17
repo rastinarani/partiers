@@ -158,7 +158,7 @@ export default function MonthCalendar({
           onFocus={() => setFocusedDate(key)}
           onKeyDown={(event) => moveFocus(event, date)}
           onClick={() => onSelectDate(key)}
-          aria-label={`${date.toLocaleDateString("en-CA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}${status ? ` (${status})` : ""}`}
+          aria-label={`${isToday ? `${date.getDate()} Today, ` : ""}${date.toLocaleDateString("en-CA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}${status ? ` (${status})` : ""}`}
           className={[
             "relative flex min-h-12 w-full flex-col items-center justify-center rounded-lg text-lg leading-none tabular-nums transition-colors",
             !inMonth ? "invisible" : "",
@@ -172,7 +172,7 @@ export default function MonthCalendar({
         >
           {isSelected && <Icon name="check" size={14} className="absolute right-1 top-1" />}
           {date.getDate()}
-          {isToday && <span aria-hidden="true" className="mt-0.5 text-[0.75rem] font-bold no-underline">Today</span>}
+          {isToday && <span className="mt-0.5 text-[0.75rem] font-bold no-underline">{" "}Today</span>}
           {isMarked && (
             <span
               className={[

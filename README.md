@@ -377,7 +377,7 @@ private-page indexing instructions, sitemap and generated preview/icon images
 against a running local site. Live chat-app previews still need production checks.
 
 The mobile menu and footer are complete. The footer uses the owner-confirmed
-**nikkitheawsome@gmail.com** and **Metro Vancouver** public details.
+**nikkitheawesome@gmail.com** (spelling corrected by the owner on 2026-12-16; set in `src/lib/siteContact.ts`) and **Metro Vancouver** public details.
 
 
 ## Booking retry and date rules

@@ -78,11 +78,11 @@ export default function ProfileForm({
 
         <div className="flex items-center gap-3">
           <Button type="submit" variant="ink" disabled={status === "saving"}>
-            {status === "saving" ? "Saving..." : "Save details"}
+            {status === "saving" ? "Saving…" : "Save details"}
           </Button>
           {status === "saved" && (
             <span className="text-base font-medium text-success" role="status">
-              Your details are saved.
+              Your details are saved
             </span>
           )}
         </div>

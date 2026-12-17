@@ -60,7 +60,7 @@ export default function BlockDatePanel({
           disabled={busy}
           onClick={() => send("DELETE")}
         >
-          {busy ? "Saving..." : "Unblock this date"}
+          {busy ? "Saving…" : "Unblock this date"}
         </Button>
         {error && <FormError className="mt-3">{error}</FormError>}
       </Card>
@@ -93,7 +93,7 @@ export default function BlockDatePanel({
             onChange={(e) => setReason(e.target.value)}
           />
           <Button type="submit" variant="danger" size="md" disabled={busy}>
-            {busy ? "Saving..." : "Block this date"}
+            {busy ? "Saving…" : "Block this date"}
           </Button>
         </div>
         {error && <FormError className="mt-3">{error}</FormError>}
