@@ -2,7 +2,7 @@ import { verifyUserSessionToken } from "@/lib/sessions";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
-  HomeServices,
+  HomeIncluded,
   HowBookingWorks,
   HomeTeam,
   HomeTestimonials,
@@ -12,13 +12,15 @@ import {
 import HomeHero from "@/components/HomeHero";
 import { getApprovedReviews } from "@/lib/reviews";
 import BookingForm from "@/components/BookingForm";
+import ContactInstead from "@/components/ContactInstead";
+import { isEventType } from "@/lib/eventOptions";
 import { USER_COOKIE_NAME } from "@/lib/auth";
 import { todayString } from "@/lib/bookingDates";
 import { getBlockedDates } from "@/lib/blockedDates";
 import { getUserById } from "@/lib/users";
 
-export default async function Home() {
-  const cookieStore = await cookies();
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const [cookieStore, { event }] = await Promise.all([cookies(), searchParams]);
   const userId = await verifyUserSessionToken(
     cookieStore.get(USER_COOKIE_NAME)?.value,
   );
@@ -64,9 +66,11 @@ export default async function Home() {
             defaultContact={user?.email ?? ""}
             loggedIn={Boolean(user)}
             blockedDates={blocked.map((b) => b.date)}
+            initialEventType={isEventType(event) ? event : undefined}
           />
+          <ContactInstead />
         </section>
-        <HomeServices />
+        <HomeIncluded />
         <HowBookingWorks />
         <HomeTeam />
         <HomeTestimonials reviews={reviews} />

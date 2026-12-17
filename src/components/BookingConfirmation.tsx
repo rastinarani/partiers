@@ -61,7 +61,7 @@ export default function BookingConfirmation({
           </li>
           <li className="flex gap-4">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-semibold">3</span>
-            <span>On the day, they bring the fun. You pay in person, by cash or e-transfer. No card needed.</span>
+            <span>Once it’s confirmed, they bring the fun. Payment is cash or e-transfer, arranged with you directly. No card needed.</span>
           </li>
         </ol>
 

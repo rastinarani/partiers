@@ -3,28 +3,39 @@ import type { Review } from "@/lib/types";
 import StarRating from "./StarRating";
 import FadeIn from "./motion/FadeIn";
 import { ACTIVITIES, type Activity } from "@/lib/eventOptions";
-import { ActivityDot, buttonClasses, Card, Icon, Portrait, type IconName } from "./ui";
+import type { EventType } from "@/lib/eventOptions";
+import { SITE_EMAIL } from "@/lib/siteContact";
+import BookThisButton from "./BookThisButton";
+import { ActivityDot, buttonClasses, Card, Icon, Portrait } from "./ui";
 
-const services: { icon: IconName; title: string; detail: string; activities: Activity[] }[] = [
+const partyTypes: { type: EventType; title: string; bestFor: string; picks: Activity[] }[] = [
   {
-    icon: "cake",
-    title: "Birthday parties",
-    detail: "Make room for games, crafts and a birthday child with plenty of ideas.",
-    activities: ["games", "crafts", "scavengerHunt"],
+    type: "birthday",
+    title: "Birthday party",
+    bestFor: "Celebrating one child with their friends, with plenty of ideas for the birthday kid.",
+    picks: ["games", "crafts", "scavengerHunt"],
   },
   {
-    icon: "blocks",
-    title: "Playdates",
-    detail: "Give a small get-together a plan, with activities chosen around the children’s ages and interests.",
-    activities: ["crafts", "games"],
+    type: "playdate",
+    title: "Playdate",
+    bestFor: "A small get-together, with activities chosen around the children’s ages and interests.",
+    picks: ["crafts", "games"],
   },
   {
-    icon: "house",
-    title: "Family gatherings",
-    detail: "Bring some kid-focused fun to a gathering with cousins, friends and family.",
-    activities: ["games", "facePainting", "balloonAnimals"],
+    type: "family",
+    title: "Family gathering",
+    bestFor: "Keeping the kids busy and happy while cousins, friends and family catch up.",
+    picks: ["games", "facePainting", "balloonAnimals"],
   },
 ];
+
+const everyParty = [
+  "We bring the games and supplies, or use what you have at home",
+  "Activities planned around your kids’ ages",
+  "You choose the activities, or we suggest some",
+  "Cash or e-transfer, arranged with you directly",
+];
+
 const questions = [
   {
     question: "What ages are the activities for?",
@@ -52,12 +63,24 @@ const questions = [
       "No. Your request starts as pending. We check the date, time and event details, then get in touch using the phone number or email you provide.",
   },
   {
+    question: "Can I just email you instead of using the form?",
+    answer: (
+      <>
+        Of course. Write to{" "}
+        <a href={`mailto:${SITE_EMAIL}`} className="font-medium text-primary underline underline-offset-4 [overflow-wrap:anywhere]">
+          {SITE_EMAIL}
+        </a>{" "}
+        with the date and a little about the kids, and we’ll reply there.
+      </>
+    ),
+  },
+  {
     question: "What if my plans change?",
     answer: (
       <>
         If you booked while signed in, you can cancel eligible upcoming requests
         in{" "}
-        <Link href="/account" className="font-medium text-primary underline">
+        <Link href="/account" className="font-medium text-primary underline underline-offset-4">
           My bookings
         </Link>
         . For a guest booking or other changes, keep your reference code and
@@ -67,49 +90,99 @@ const questions = [
   },
 ];
 
-function SectionHeading({ id, eyebrow, title, description, center }: {
-  id: string; eyebrow?: string; title: string; description?: string; center?: boolean;
+function SectionHeading({ id, title, description, center }: {
+  id: string; title: string; description?: string; center?: boolean;
 }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && <p className="text-base text-muted">{eyebrow}</p>}
-      <h2 id={id} className="mt-2 text-3xl sm:text-4xl">{title}</h2>
-      {description && <p className="mt-3 text-muted">{description}</p>}
+      <h2 id={id} className="text-3xl text-balance sm:text-4xl">{title}</h2>
+      {description && <p className="mt-3 text-lg text-muted text-pretty">{description}</p>}
     </div>
   );
 }
 
-export function HomeServices() {
+function Picks({ picks }: { picks: Activity[] }) {
   return (
-    <section id="services" aria-labelledby="services-title" className="scroll-mt-24 space-y-8">
+    <ul className="space-y-1.5">
+      {picks.map((activity) => (
+        <li key={activity} className="flex items-center gap-2">
+          <ActivityDot activity={activity} />
+          {ACTIVITIES[activity]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function HomeIncluded() {
+  return (
+    <section id="included" aria-labelledby="included-title" className="scroll-mt-24 space-y-8">
       <SectionHeading
-        id="services-title"
-        eyebrow="What we do"
-        title="Activities for your kind of get-together"
-        description="Nikki and Manna help bring the fun. Choose what you’d like in your request; we’ll confirm the activities and details together."
+        id="included-title"
+        title="What’s included"
+        description="Three kinds of get-together, the activities families often pick for each, and what comes with every party."
       />
-      <div className="grid gap-5 md:grid-cols-3">
-        {services.map((service) => (
-          <Card key={service.title} className="group flex flex-col p-6">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-raised text-foreground">
-              <Icon name={service.icon} size={20} />
-            </span>
-            <h3 className="mt-5 text-xl">{service.title}</h3>
-            <p className="mt-2 flex-1 text-base leading-6 text-muted">{service.detail}</p>
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-base">
-              {service.activities.map((activity) => (
-                <li key={activity} className="flex items-center gap-2">
-                  <ActivityDot activity={activity} />
-                  {ACTIVITIES[activity]}
-                </li>
-              ))}
-            </ul>
-            <Link href="#booking" className="mt-6 inline-flex items-center gap-1 text-base font-medium text-primary hover:text-primary-hover">
-              Plan your event <span aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-            </Link>
+      <ul className="grid gap-x-8 gap-y-3 rounded-2xl bg-raised p-5 text-lg sm:grid-cols-2 sm:p-6">
+        {everyParty.map((item) => (
+          <li key={item} className="flex items-start gap-3">
+            <Icon name="check" size={22} className="mt-1 shrink-0 text-success" />
+            {item}
+          </li>
+        ))}
+      </ul>
+
+      {/* Phones: one block per party type. */}
+      <div className="space-y-4 md:hidden">
+        {partyTypes.map((party) => (
+          <Card key={party.type} className="p-5">
+            <h3 className="text-2xl">{party.title}</h3>
+            <p className="mt-2 text-lg">{party.bestFor}</p>
+            <p className="mt-4 text-base font-semibold text-muted">Families often pick</p>
+            <div className="mt-2 text-lg"><Picks picks={party.picks} /></div>
+            <div className="mt-5"><BookThisButton eventType={party.type} label={party.title} /></div>
           </Card>
         ))}
       </div>
+
+      {/* Wider screens: a side-by-side comparison. */}
+      <table className="hidden w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-2xl border border-card-border bg-card text-left text-lg md:table">
+        <caption className="sr-only">Compare party types</caption>
+        <thead>
+          <tr>
+            <td className="w-44 border-b border-card-border p-5" />
+            {partyTypes.map((party) => (
+              <th key={party.type} scope="col" className="border-b border-l border-card-border p-5 align-bottom">
+                <span className="font-display text-2xl font-medium">{party.title}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" className="border-b border-card-border p-5 align-top text-base font-semibold text-muted">Best for</th>
+            {partyTypes.map((party) => (
+              <td key={party.type} className="border-b border-l border-card-border p-5 align-top">{party.bestFor}</td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row" className="border-b border-card-border p-5 align-top text-base font-semibold text-muted">Families often pick</th>
+            {partyTypes.map((party) => (
+              <td key={party.type} className="border-b border-l border-card-border p-5 align-top"><Picks picks={party.picks} /></td>
+            ))}
+          </tr>
+          <tr>
+            <td className="p-5" />
+            {partyTypes.map((party) => (
+              <td key={party.type} className="border-l border-card-border p-5">
+                <BookThisButton eventType={party.type} label={party.title} />
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      <p className="text-lg text-muted">
+        Something else in mind? Choose “Other” in the form and tell us about it.
+      </p>
     </section>
   );
 }
@@ -123,13 +196,13 @@ const steps = [
 export function HowBookingWorks() {
   return (
     <section aria-labelledby="how-title">
-      <SectionHeading id="how-title" eyebrow="How it works" title="From idea to party, in three steps" />
+      <SectionHeading id="how-title" title="How booking works" />
       <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-3">
         {steps.map(([title, detail], index) => (
-          <li key={title} className="border-t border-foreground/80 pt-5">
-            <span aria-hidden="true" className="font-mono text-base tabular-nums text-muted">0{index + 1}</span>
-            <h3 className="mt-3 text-lg">{title}</h3>
-            <p className="mt-2 text-base leading-6 text-muted">{detail}</p>
+          <li key={title} className="border-t-2 border-foreground/80 pt-5">
+            <span className="text-base font-semibold text-muted">Step {index + 1}</span>
+            <h3 className="mt-2 text-xl">{title}</h3>
+            <p className="mt-2 text-lg text-muted">{detail}</p>
           </li>
         ))}
       </ol>
@@ -146,7 +219,6 @@ export function HomeTeam() {
     <section aria-labelledby="team-title" className="grid items-center gap-10 md:grid-cols-2">
       <SectionHeading
         id="team-title"
-        eyebrow="Meet the team"
         title="Two friends who love a good party"
         description="We’re Nikki and Manna. Between us we’ve kept a lot of cousins, siblings and family friends busy, happy and included. We plan every event around your kids."
       />
@@ -172,7 +244,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
   return (
     <section aria-labelledby="testimonials-title" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <SectionHeading id="testimonials-title" eyebrow="Kind words" title="From the families" />
+        <SectionHeading id="testimonials-title" title="From the families" />
         <Link href="/reviews" className="text-base font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
           All reviews
         </Link>
@@ -210,18 +282,21 @@ export function HomeFaq() {
       <FadeIn>
         <SectionHeading
           id="faq-title"
-          eyebrow="Questions"
-          title="A few things you might be wondering"
-          description="Still curious? Email us any time; we’re happy to help you plan."
+          title="Questions families ask"
+          description="Tap a question to see the answer."
         />
       </FadeIn>
-      <div className="divide-y divide-card-border rounded-2xl border border-card-border bg-card px-6">
+      <div className="divide-y-2 divide-card-border rounded-2xl border-2 border-card-border bg-card">
         {questions.map(({ question, answer }) => (
-          <details key={question} className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden after:flex after:h-7 after:w-7 after:shrink-0 after:items-center after:justify-center after:rounded-md after:bg-raised after:text-foreground after:transition-transform after:duration-150 after:content-['+'] group-open:after:rotate-45">
+          <details key={question} className="group">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-lg font-semibold hover:bg-raised focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary sm:px-6 [&::-webkit-details-marker]:hidden">
               {question}
+              <span aria-hidden="true" className="flex h-10 shrink-0 items-center rounded-lg border-2 border-field-border px-3 text-base font-medium">
+                <span className="group-open:hidden">Show</span>
+                <span className="hidden group-open:inline">Hide</span>
+              </span>
             </summary>
-            <p className="mt-3 pr-10 text-base leading-relaxed text-muted">{answer}</p>
+            <p className="px-5 pb-5 text-lg leading-relaxed text-muted sm:px-6">{answer}</p>
           </details>
         ))}
       </div>
@@ -233,12 +308,12 @@ export function HomeFinalCta() {
   return (
     <section className="rounded-2xl bg-foreground px-6 py-14 text-center text-card sm:px-12">
       <h2 className="text-3xl sm:text-4xl">Ready to book a party?</h2>
-      <p className="mx-auto mt-3 max-w-md text-card/75">
-        Send a request in a couple of minutes. No payment needed, and nothing is booked until we confirm with you.
+      <p className="mx-auto mt-3 max-w-md text-lg text-card/85">
+        It only takes a few minutes. Nothing to pay now, and nothing is booked until we confirm with you.
       </p>
-      <Link href="#booking" className="mt-8 inline-block rounded-lg bg-card px-6 py-3 text-base font-medium text-foreground transition-colors duration-150 hover:bg-raised">
-        Start your request
-      </Link>
+      <a href="#booking" className="mt-8 inline-flex min-h-14 items-center rounded-xl bg-card px-8 text-lg font-semibold text-foreground transition-colors duration-150 hover:bg-raised">
+        Book a party
+      </a>
     </section>
   );
 }
