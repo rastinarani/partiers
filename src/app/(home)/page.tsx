@@ -1,7 +1,6 @@
 import { verifyUserSessionToken } from "@/lib/sessions";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import FadeIn from "@/components/motion/FadeIn";
 import {
   HomeServices,
   HowBookingWorks,
@@ -32,36 +31,32 @@ export default async function Home() {
   return (
     <>
       <HomeHero />
-      <div className="mx-auto max-w-6xl space-y-24 px-6 pb-8">
-        <HomeServices />
-        <HowBookingWorks />
+      <div className="mx-auto max-w-6xl space-y-20 px-4 pb-8 sm:space-y-24 sm:px-6">
         <section
           id="booking"
           aria-labelledby="booking-title"
           className="mx-auto max-w-4xl scroll-mt-24 space-y-6"
         >
           <div className="text-center">
-            <p className="text-sm text-muted">Book</p>
-            <h2 id="booking-title" className="mt-2 text-3xl sm:text-4xl">
-              Let’s plan your event
+            <h2 id="booking-title" className="text-3xl sm:text-4xl">
+              Book a party
             </h2>
-            <p className="mt-3 text-muted">
-              Send a request in five short steps. No payment is needed now.
+            <p className="mt-3 text-lg text-muted">
+              Five short steps. Nothing to pay now, and nothing is booked until we call or email you to confirm.
             </p>
           </div>
           {!user && (
-            <FadeIn>
-              <p className="rounded-xl border border-card-border bg-raised px-5 py-3 text-center text-sm">
-                <Link href="/login?next=/" className="font-medium text-primary hover:underline">
-                  Log in
-                </Link>{" "}
-                or{" "}
-                <Link href="/signup?next=/" className="font-medium text-primary hover:underline">
-                  create an account
-                </Link>{" "}
-                to keep track of your bookings. You can also book as a guest.
-              </p>
-            </FadeIn>
+            <p className="rounded-xl border border-card-border bg-raised px-5 py-3 text-center text-base">
+              Booking as a guest is fine.{" "}
+              <Link href="/login?next=/%23booking" className="font-medium text-primary underline underline-offset-4">
+                Log in
+              </Link>{" "}
+              or{" "}
+              <Link href="/signup?next=/%23booking" className="font-medium text-primary underline underline-offset-4">
+                create an account
+              </Link>{" "}
+              if you’d like to see your bookings later.
+            </p>
           )}
 
           <BookingForm
@@ -71,6 +66,8 @@ export default async function Home() {
             blockedDates={blocked.map((b) => b.date)}
           />
         </section>
+        <HomeServices />
+        <HowBookingWorks />
         <HomeTeam />
         <HomeTestimonials reviews={reviews} />
         <HomeFaq />

@@ -57,8 +57,8 @@ export default async function AccountPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/#booking" className={buttonClasses({ size: "sm" })}>
-            New booking
+          <Link href="/#booking" className={buttonClasses({ size: "md" })}>
+            Book a party
           </Link>
           <LogoutButton endpoint="/api/auth/logout" redirectTo="/login" />
         </div>

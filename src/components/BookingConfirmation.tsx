@@ -65,7 +65,7 @@ export default function BookingConfirmation({
         {loggedIn ? (
           <Link
             href="/account"
-            className={buttonClasses({ className: "text-center" })}
+            className={buttonClasses({ variant: "secondary" })}
           >
             See it in My bookings
           </Link>

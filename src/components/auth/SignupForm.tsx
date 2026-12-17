@@ -86,7 +86,7 @@ export default function SignupForm({ next }: { next: string | null }) {
 
         {error && <FormError>{error}</FormError>}
 
-        <Button type="submit" disabled={submitting || !protection.ready} className="w-full">
+        <Button type="submit" variant="ink" disabled={submitting || !protection.ready} className="w-full">
           {submitting ? "Creating account..." : "Sign up"}
         </Button>
       </form>

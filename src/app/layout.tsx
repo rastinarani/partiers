@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SITE_URL, SITE_DESCRIPTION, publicMetadata } from "@/lib/seo";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
+import StickyBookBar from "@/components/StickyBookBar";
 import ToastProvider from "@/components/ToastProvider";
 import MotionProvider from "@/components/motion/MotionProvider";
 import "./globals.css";
@@ -31,6 +32,13 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f7f4ee",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -46,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <NavBar />
             <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
             <Footer />
+            <StickyBookBar />
           </ToastProvider>
         </MotionProvider>
       </body>

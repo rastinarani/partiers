@@ -5,7 +5,10 @@ const VARIANTS = {
   primary:
     "bg-primary font-medium text-white hover:bg-primary-hover disabled:opacity-60",
   secondary:
-    "border border-card-border bg-card font-medium hover:bg-raised",
+    "border-2 border-field-border bg-card font-medium text-foreground hover:border-foreground hover:bg-raised",
+  /** Filled but quiet: for form submits that aren't booking, so booking stays the one bright button. */
+  ink:
+    "bg-foreground font-medium text-card hover:bg-foreground/85 disabled:opacity-60",
   success:
     "bg-success font-medium text-white hover:brightness-95 disabled:opacity-40",
   danger:
@@ -13,10 +16,10 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  xs: "rounded-md px-3 py-1.5 text-xs",
-  sm: "rounded-lg px-3 py-1.5 text-sm",
-  md: "rounded-lg px-4 py-2.5 text-sm",
-  lg: "rounded-lg px-5 py-3 text-base",
+  xs: "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-sm",
+  sm: "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-base",
+  md: "inline-flex min-h-12 items-center justify-center rounded-xl px-5 py-2.5 text-base",
+  lg: "inline-flex min-h-14 items-center justify-center rounded-xl px-7 py-3 text-lg",
 };
 
 export type ButtonVariant = keyof typeof VARIANTS;

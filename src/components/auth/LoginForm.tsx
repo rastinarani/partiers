@@ -73,7 +73,7 @@ export default function LoginForm({ next, passwordChanged = false }: { next: str
 
         {error && <FormError>{error}</FormError>}
 
-        <Button type="submit" disabled={submitting || !protection.ready} className="w-full">
+        <Button type="submit" variant="ink" disabled={submitting || !protection.ready} className="w-full">
           {submitting ? "Logging in..." : "Log in"}
         </Button>
       </form>

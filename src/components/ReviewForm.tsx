@@ -91,7 +91,7 @@ export default function ReviewForm() {
 
           {status === "error" && <FormError>{errorMessage}</FormError>}
 
-          <Button type="submit" disabled={status === "submitting" || !protection.ready}>
+          <Button type="submit" variant="ink" disabled={status === "submitting" || !protection.ready}>
             {status === "submitting" ? "Submitting..." : "Submit review"}
           </Button>
         </div>

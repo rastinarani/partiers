@@ -77,7 +77,7 @@ export default function ProfileForm({
         {status === "error" && <FormError>{error}</FormError>}
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={status === "saving"}>
+          <Button type="submit" variant="ink" disabled={status === "saving"}>
             {status === "saving" ? "Saving..." : "Save details"}
           </Button>
           {status === "saved" && (

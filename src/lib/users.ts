@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createUserSessionToken, sessionRevision } from "./auth";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { ObjectId, type Document } from "mongodb";
@@ -74,13 +75,14 @@ function toObjectId(id: string): ObjectId | null {
   }
 }
 
-export async function getUserById(id: string): Promise<PublicUser | null> {
+// The header and the page both look up the signed-in user; cache() makes that one query per request.
+export const getUserById = cache(async function getUserById(id: string): Promise<PublicUser | null> {
   const objectId = toObjectId(id);
   if (!objectId) return null;
   const db = await getDb();
   const doc = await db.collection(COLLECTION).findOne({ _id: objectId });
   return doc ? toPublicUser(doc) : null;
-}
+});
 
 /** Returns false if the user doesn't exist. */
 export async function updateUserProfile(

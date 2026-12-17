@@ -61,8 +61,8 @@ export default function Navigation({ userName }: { userName?: string }) {
         </Link>
       ) : <LoginLink className={accountClass} onClick={close} />}
       <Link href="/#booking" onClick={close}
-        className={buttonClasses({ size: "sm", className: mobile ? "mt-2 block px-4! py-3! text-center text-base!" : "ml-1 px-4! py-2!" })}>
-        Book now
+        className={buttonClasses({ size: mobile ? "lg" : "sm", className: mobile ? "mt-3 w-full" : "ml-1" })}>
+        Book a party
       </Link>
     </>;
   }

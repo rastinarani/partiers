@@ -5,7 +5,8 @@ import StaggerChildren from "@/components/motion/StaggerChildren";
 import ReviewForm from "@/components/ReviewForm";
 import StarRating from "@/components/StarRating";
 import EmptyState from "@/components/EmptyState";
-import { Card } from "@/components/ui";
+import Link from "next/link";
+import { buttonClasses, Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,11 @@ export default async function ReviewsPage() {
           What families are saying
         </h1>
         <p className="mt-3 text-lg text-muted">
-          Real reviews from families we&rsquo;ve entertained for.
+          Reviews from families we&rsquo;ve run parties for. We read every one before it goes up.
         </p>
+        <Link href="/#booking" data-hides-sticky-book className={buttonClasses({ size: "lg", className: "mt-6" })}>
+          Book a party
+        </Link>
       </FadeIn>
 
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">

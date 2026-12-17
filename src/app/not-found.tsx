@@ -14,14 +14,11 @@ export default function NotFound() {
           back to the party planning.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/" className={buttonClasses()}>
-            Back to home
+          <Link href="/#booking" className={buttonClasses()}>
+            Book a party
           </Link>
-          <Link
-            href="/#booking"
-            className={buttonClasses({ variant: "secondary" })}
-          >
-            Plan an event
+          <Link href="/" className={buttonClasses({ variant: "secondary" })}>
+            Back to home
           </Link>
         </div>
       </Card>

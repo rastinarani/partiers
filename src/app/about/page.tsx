@@ -49,9 +49,11 @@ export default function AboutPage() {
         <h1 className="mt-2 text-4xl sm:text-5xl">Two friends, a lot of fun</h1>
         <p className="mt-4 text-lg text-muted">
           We&rsquo;re two friends who love turning parties and get-togethers
-          into something kids actually remember &mdash; here&rsquo;s a bit about
-          who we are.
+          into something kids actually remember. Here&rsquo;s a bit about us.
         </p>
+        <Link href="/#booking" data-hides-sticky-book className={buttonClasses({ size: "lg", className: "mt-6" })}>
+          Book a party
+        </Link>
       </FadeIn>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -93,7 +95,7 @@ export default function AboutPage() {
       <div className="mt-16 flex flex-col items-center gap-4 rounded-2xl bg-raised px-6 py-10 text-center">
         <h2 className="text-2xl">Want us at your next get-together?</h2>
         <Link href="/#booking" className={buttonClasses({ size: "lg" })}>
-          Plan your party
+          Book a party
         </Link>
       </div>
     </div>
