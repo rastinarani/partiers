@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
 const FIELD_BASE =
-  "w-full rounded-lg border border-field-border bg-card px-4 text-sm placeholder:text-muted focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "w-full rounded-lg border-2 border-field-border bg-card px-4 text-base text-foreground placeholder:text-muted hover:border-foreground/60 focus:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const FIELD_SIZES = {
   md: "py-2.5",
@@ -29,7 +29,7 @@ export function Textarea({ size = "md", className, ...props }: TextareaProps) {
 }
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("mb-2 block text-sm font-medium", className)} {...props} />;
+  return <label className={cn("mb-2 block text-base font-semibold", className)} {...props} />;
 }
 
 export function FormError({ className, ...props }: ComponentProps<"p">) {
@@ -38,7 +38,7 @@ export function FormError({ className, ...props }: ComponentProps<"p">) {
       role="alert"
       aria-live="assertive"
       aria-atomic="true"
-      className={cn("rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger", className)}
+      className={cn("rounded-lg bg-danger-soft px-4 py-3 text-base text-danger", className)}
       {...props}
     />
   );

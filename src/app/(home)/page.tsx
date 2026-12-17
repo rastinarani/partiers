@@ -31,7 +31,7 @@ export default async function Home() {
   return (
     <>
       <HomeHero />
-      <div className="mx-auto max-w-6xl space-y-20 px-4 pb-8 sm:space-y-24 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-20 px-3 pb-8 sm:space-y-24 sm:px-6">
         <section
           id="booking"
           aria-labelledby="booking-title"

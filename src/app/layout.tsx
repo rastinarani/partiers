@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import StickyBookBar from "@/components/StickyBookBar";
+import { TEXT_SIZE_SCRIPT } from "@/components/TextSizeToggle";
 import ToastProvider from "@/components/ToastProvider";
 import MotionProvider from "@/components/motion/MotionProvider";
 import "./globals.css";
@@ -44,7 +45,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Constant script (no user input): applies a saved "Larger text" choice before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link rounded-lg bg-card px-4 py-3 font-medium text-primary shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
           Skip to main content

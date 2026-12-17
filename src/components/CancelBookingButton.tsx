@@ -38,14 +38,14 @@ export default function CancelBookingButton({ bookingId }: { bookingId: string }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-medium">Are you sure?</span>
+      <span className="text-base font-medium">Are you sure?</span>
       <Button variant="danger" size="xs" disabled={busy} onClick={cancel}>
         {busy ? "Cancelling..." : "Yes, cancel"}
       </Button>
       <Button variant="secondary" size="xs" disabled={busy} onClick={() => setConfirming(false)}>
         Keep it
       </Button>
-      {error && <p className="w-full text-sm text-danger">{error}</p>}
+      {error && <p className="w-full text-base text-danger">{error}</p>}
     </div>
   );
 }

@@ -13,11 +13,11 @@
   --card-border: #e6dfd3;
   --raised: #efe9df;
   --field-border: #cfc6b8;
-  --muted: #6b6256;
+  --muted: #524a40; /* 7.9:1 on the page: AAA for secondary text */
 
   /* One accent: the violet from the original brand. */
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
+  --primary: #6d28d9; /* white text on it is 7.1:1 */
+  --primary-hover: #5b21b6;
   --primary-soft: #efe9df; /* quiet raised surface, kept under the old name */
 
   /* Marker colours: one per activity, used only as small dots. */
@@ -33,9 +33,9 @@
   --accent: #d99a00;
   --accent-foreground: #8a5a00;
 
-  --danger: #b91c1c;
+  --danger: #991b1b;
   --danger-soft: #fbe4e1;
-  --success: #15803d;
+  --success: #166534;
   --success-soft: #def2e3;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,15 +79,36 @@
   }
 }
 
+/* 18px base text for older eyes; "Larger text" in the header raises it to 21px. */
+html {
+  font-size: 112.5%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html[data-text-size="large"] {
+  font-size: 131.25%;
+}
+
 body {
   background: var(--background);
+  line-height: 1.6;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
+}
+
+::selection {
+  background: #ddd6fe;
+  color: var(--foreground);
+}
+
+input, textarea {
+  caret-color: var(--primary);
 }
 
 .skip-link {

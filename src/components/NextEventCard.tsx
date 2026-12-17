@@ -22,10 +22,10 @@ export default function NextEventCard({ booking, today }: { booking: Booking; to
     >
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-card/75">
+          <span className="text-base text-card/75">
             {confirmed ? "Your next event" : "Waiting for confirmation"}
           </span>
-          <span className="rounded-md bg-card px-2 py-1 text-xs font-medium text-foreground">
+          <span className="rounded-md bg-card px-2 py-1 text-sm font-medium text-foreground">
             {countdownLabel(booking.date, today)}
           </span>
         </div>
@@ -44,7 +44,7 @@ export default function NextEventCard({ booking, today }: { booking: Booking; to
             <AddToCalendar booking={booking} />
           </div>
         ) : (
-          <p className="mt-5 text-sm text-card/80">
+          <p className="mt-5 text-base text-card/80">
             Nikki and Manna will get in touch to confirm the details. We’ll show it here once it’s set.
           </p>
         )}

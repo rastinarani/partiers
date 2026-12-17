@@ -321,7 +321,7 @@ function BookingWizard({
 
   const contactIsEmail = contactMethod === "email";
   return (
-    <Card className="p-4 sm:p-8">
+    <Card className="px-3 py-5 sm:p-8">
       <form ref={formRef} onSubmit={handleSubmit} noValidate aria-labelledby="booking-step-title" className="space-y-6">
         <PublicFormProtection protection={protection} />
         <div ref={top} className="scroll-mt-24">

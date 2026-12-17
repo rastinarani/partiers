@@ -44,7 +44,7 @@ export default function LoginForm({ next, passwordChanged = false }: { next: str
         <h1 className="text-2xl">Welcome back</h1>
       </div>
 
-      {passwordChanged && <p role="status" className="mt-4 text-sm text-success">Password changed. Please log in again with your new password.</p>}
+      {passwordChanged && <p role="status" className="mt-4 text-base text-success">Password changed. Please log in again with your new password.</p>}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <PublicFormProtection protection={protection} />
@@ -78,7 +78,7 @@ export default function LoginForm({ next, passwordChanged = false }: { next: str
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-base text-muted">
         Don&rsquo;t have an account?{" "}
         <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="font-medium text-primary hover:underline">
           Sign up

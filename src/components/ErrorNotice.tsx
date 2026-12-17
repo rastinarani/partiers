@@ -32,7 +32,7 @@ export default function ErrorNotice({ retry }: { retry: () => void }) {
             Back to home
           </a>
         </div>
-        <p role="status" className="mt-3 text-sm text-muted">
+        <p role="status" className="mt-3 text-base text-muted">
           {pending ? "Reloading the page…" : ""}
         </p>
       </Card>

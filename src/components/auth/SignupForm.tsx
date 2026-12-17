@@ -44,7 +44,7 @@ export default function SignupForm({ next }: { next: string | null }) {
     <div className="mx-auto flex max-w-sm flex-col justify-center px-6 py-24">
       <div className="text-center">
         <h1 className="text-2xl">Create your account</h1>
-        <p className="mt-1 text-sm text-muted">Save your details for faster booking next time.</p>
+        <p className="mt-1 text-base text-muted">Save your details for faster booking next time.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -81,7 +81,7 @@ export default function SignupForm({ next }: { next: string | null }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-muted">At least 8 characters.</p>
+          <p className="mt-1.5 text-sm text-muted">At least 8 characters.</p>
         </div>
 
         {error && <FormError>{error}</FormError>}
@@ -91,7 +91,7 @@ export default function SignupForm({ next }: { next: string | null }) {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-base text-muted">
         Already have an account?{" "}
         <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-medium text-primary hover:underline">
           Log in

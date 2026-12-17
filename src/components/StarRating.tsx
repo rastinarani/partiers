@@ -17,7 +17,7 @@ export default function StarRating({
 }: StarRatingProps) {
   const [hover, setHover] = useState<number | null>(null);
   const display = hover ?? value;
-  const dimension = size === "sm" ? "text-base" : "text-2xl";
+  const dimension = size === "sm" ? "text-lg" : "text-3xl";
   if (readOnly)
     return (
       <span
@@ -41,7 +41,7 @@ export default function StarRating({
 
   return (
     <div
-      className={`flex gap-0.5 ${dimension}`}
+      className={`flex flex-wrap ${dimension}`}
       role="radiogroup"
       aria-label="Rating"
       onMouseLeave={() => setHover(null)}
@@ -76,7 +76,7 @@ export default function StarRating({
             }
           }}
           aria-label={`${star} star${star > 1 ? "s" : ""}`}
-          className="cursor-pointer rounded-md px-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
+          className="inline-flex min-h-12 min-w-11 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-primary"
           style={{
             color: star <= display ? "var(--accent-foreground)" : "var(--muted)",
           }}

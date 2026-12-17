@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-6 py-16">
       <Card className="p-8 text-center">
-        <p className="text-sm text-muted">
+        <p className="text-base text-muted">
           404 · Page not found
         </p>
         <h1 className="mt-3 text-3xl font-medium">We couldn’t find that page</h1>

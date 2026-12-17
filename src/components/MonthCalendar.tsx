@@ -172,7 +172,7 @@ export default function MonthCalendar({
         >
           {isSelected && <Icon name="check" size={14} className="absolute right-1 top-1" />}
           {date.getDate()}
-          {isToday && <span className="mt-0.5 text-[0.7rem] font-semibold no-underline">Today</span>}
+          {isToday && <span aria-hidden="true" className="mt-0.5 text-[0.75rem] font-bold no-underline">Today</span>}
           {isMarked && (
             <span
               className={[
@@ -186,12 +186,12 @@ export default function MonthCalendar({
     );
   }
 
-  const monthButton = "inline-flex min-h-12 min-w-28 items-center justify-center gap-2 rounded-xl border-2 border-field-border bg-card px-3 text-base font-medium hover:border-foreground hover:bg-raised";
+  const monthButton = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-field-border bg-card px-3 text-base font-medium hover:border-foreground hover:bg-raised";
   const Wrapper = flat ? "div" : Card;
   return (
     <Wrapper className={flat ? "" : "p-3 sm:p-4"}>
       <p id={`${id}-month`} className="font-display text-center text-2xl font-medium" aria-live="polite" aria-atomic="true">{monthLabel}</p>
-      <div className="mb-4 mt-3 flex items-center justify-between gap-2">
+      <div className="mb-4 mt-3 flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={() => setViewDate(new Date(year, month - 1, 1))} className={monthButton} aria-label="Previous month">
           <span aria-hidden="true">←</span> Previous
         </button>
@@ -205,14 +205,14 @@ export default function MonthCalendar({
         Home and End move within the week. Page Up and Page Down change month.
       </p>
       <div role="grid" aria-labelledby={`${id}-month`} aria-describedby={`${id}-help`}>
-        <div role="row" className="grid grid-cols-7 gap-1 text-center text-sm font-semibold text-muted">
+        <div role="row" className="grid grid-cols-7 gap-0.5 text-center text-base font-semibold text-muted sm:gap-1">
           {WEEKDAYS.map((label) => (
             <div key={label} role="columnheader" aria-label={label} className="py-1">{label.slice(0, 3)}</div>
           ))}
         </div>
-        <FadeIn key={`${year}-${month}`} className="grid gap-1">
+        <FadeIn key={`${year}-${month}`} className="grid gap-0.5 sm:gap-1">
           {Array.from({ length: cells.length / 7 }, (_, week) => (
-            <div key={week} role="row" className="grid grid-cols-7 gap-1">
+            <div key={week} role="row" className="grid grid-cols-7 gap-0.5 sm:gap-1">
               {cells.slice(week * 7, week * 7 + 7).map(renderDay)}
             </div>
           ))}

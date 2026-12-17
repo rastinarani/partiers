@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { USER_COOKIE_NAME } from "@/lib/auth";
 import { getUserById } from "@/lib/users";
 import Navigation from "./Navigation";
+import TextSizeToggle from "./TextSizeToggle";
 import { LogoMark } from "./ui";
 
 export default async function NavBar() {
@@ -12,16 +13,19 @@ export default async function NavBar() {
   const user = userId ? await getUserById(userId) : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-card-border bg-background">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="relative z-40 border-b border-card-border bg-background sm:sticky sm:top-0">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="font-display flex shrink-0 items-center gap-2.5 text-lg font-medium tracking-tight"
+          className="font-display flex min-h-11 shrink-0 items-center gap-2.5 text-xl font-medium tracking-tight"
         >
           <LogoMark />
           Partiers
         </Link>
-        <Navigation userName={user?.name} />
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 lg:gap-3">
+          <Navigation userName={user?.name} />
+          <TextSizeToggle />
+        </div>
       </div>
     </header>
   );

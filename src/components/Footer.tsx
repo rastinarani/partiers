@@ -3,7 +3,7 @@ import { LogoMark } from "./ui";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-card-border text-sm text-muted">
+    <footer className="mt-16 border-t border-card-border text-base text-muted">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6">
         <div>
           <p className="font-display mb-3 flex items-center gap-2.5 text-lg font-medium text-foreground">
@@ -16,22 +16,22 @@ export default function Footer() {
         <div>
           <h2 className="mb-3 font-medium text-foreground">Questions before you book</h2>
           <p className="mb-1">Send us a note.</p>
-          <a href="mailto:nikkitheawsome@gmail.com" className="inline-block py-1 font-medium text-primary underline underline-offset-4 break-all hover:text-primary-hover">
+          <a href="mailto:nikkitheawsome@gmail.com" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 break-all hover:text-primary-hover">
             nikkitheawsome@gmail.com
           </a>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-col items-start gap-0.5">
           <h2 className="mb-2 font-medium text-foreground">Explore</h2>
-          <Link href="/#booking" className="py-1.5 hover:text-primary">Book a party</Link>
-          <Link href="/reviews" className="py-1.5 hover:text-primary">Family reviews</Link>
-          <Link href="/about" className="py-1.5 hover:text-primary">Meet Nikki &amp; Manna</Link>
-          <Link href="/account" className="py-1.5 hover:text-primary">My account</Link>
+          <Link href="/#booking" className="inline-flex min-h-11 items-center hover:text-primary hover:underline">Book a party</Link>
+          <Link href="/reviews" className="inline-flex min-h-11 items-center hover:text-primary hover:underline">Family reviews</Link>
+          <Link href="/about" className="inline-flex min-h-11 items-center hover:text-primary hover:underline">Meet Nikki &amp; Manna</Link>
+          <Link href="/account" className="inline-flex min-h-11 items-center hover:text-primary hover:underline">My account</Link>
         </nav>
       </div>
       <div className="border-t border-card-border">
         <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 sm:px-6">
           <span>&copy; {new Date().getFullYear()} Partiers. Made with care in Vancouver.</span>
-          <Link href="/admin/login" className="hover:text-foreground">
+          <Link href="/admin/login" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">
             Admin
           </Link>
         </p>

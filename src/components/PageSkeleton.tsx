@@ -13,7 +13,7 @@ export default function PageSkeleton({
       role="status"
       aria-label={label}
     >
-      <p className="text-sm text-muted">{label}…</p>
+      <p className="text-base text-muted">{label}…</p>
       <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
         <div className="h-9 w-2/3 rounded-xl bg-primary-soft" />
         <div className="h-4 w-4/5 rounded-lg bg-primary-soft/70" />

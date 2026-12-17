@@ -47,6 +47,6 @@ export default function PublicFormProtection({ protection }: { protection: Retur
         protection.retry();
         form?.querySelector<HTMLElement>('input:not([name="website"]), select, textarea, h2[tabindex="-1"]')?.focus();
       }}>Retry loading form</Button>
-    </div> : !protection.ready ? <p role="status" className="text-sm text-muted">Getting the form ready…</p> : null}
+    </div> : !protection.ready ? <p role="status" className="text-base text-muted">Getting the form ready…</p> : null}
   </>;
 }

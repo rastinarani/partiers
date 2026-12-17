@@ -71,7 +71,7 @@ export default function ChangePasswordForm() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-muted">At least 8 characters.</p>
+          <p className="mt-1.5 text-sm text-muted">At least 8 characters.</p>
         </div>
         <div>
           <Label htmlFor="confirm-password">New password again</Label>
@@ -93,7 +93,7 @@ export default function ChangePasswordForm() {
             {status === "saving" ? "Saving..." : "Change password"}
           </Button>
           {status === "saved" && (
-            <span className="text-sm font-medium text-success" role="status">
+            <span className="text-base font-medium text-success" role="status">
               Password changed. Please log in again.
             </span>
           )}

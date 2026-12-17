@@ -25,12 +25,12 @@ export default function MyBookings({
   if (upcoming.length === 0 && past.length === 0) {
     return (
       <Card flat className="p-8 text-center">
-        <h2 className="text-lg font-medium">No bookings yet</h2>
-        <p className="mt-1 text-sm text-muted">
+        <h3 className="text-xl font-medium">No bookings yet</h3>
+        <p className="mt-1 text-base text-muted">
           When you request a party while logged in, it&rsquo;ll show up here.
         </p>
-        <Link href="/" className={buttonClasses({ className: "mt-5 inline-block" })}>
-          Book now
+        <Link href="/#booking" className={buttonClasses({ className: "mt-5" })}>
+          Book a party
         </Link>
       </Card>
     );
@@ -65,11 +65,11 @@ function BookingSection({
   return (
     <section>
       <h2 className="mb-3 text-lg font-medium">
-        {title} <span className="text-sm font-normal text-muted">({bookings.length})</span>
+        {title} <span className="text-base font-normal text-muted">({bookings.length})</span>
       </h2>
       {bookings.length === 0 ? (
         <Card flat className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">{emptyText}</p>
+          <p className="text-base text-muted">{emptyText}</p>
           <Link href="/" className={buttonClasses({ size: "sm" })}>
             Book now
           </Link>
@@ -87,9 +87,9 @@ function BookingSection({
                     {formatDate(b.date)} &middot; {formatTimeRange(b.time, b.durationMinutes)}
                   </p>
                   {b.referenceCode && (
-                    <p className="mt-0.5 font-mono text-xs text-muted">Ref {b.referenceCode}</p>
+                    <p className="mt-0.5 font-mono text-sm text-muted">Ref {b.referenceCode}</p>
                   )}
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1 text-base text-muted">
                     {b.childName} ({b.childAge}) &middot; {b.numberOfChildren}{" "}
                     {b.numberOfChildren === 1 ? "child" : "children"}
                   </p>
@@ -101,7 +101,7 @@ function BookingSection({
                     {b.status === "confirmed" ? (
                       <AddToCalendar booking={b} compact />
                     ) : (
-                      <p className="text-xs text-muted">Add it to your calendar once it’s confirmed.</p>
+                      <p className="text-sm text-muted">Add it to your calendar once it’s confirmed.</p>
                     )}
                     <CancelBookingButton bookingId={b._id} />
                   </div>

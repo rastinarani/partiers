@@ -11,7 +11,7 @@ const STATUS_STYLES: Record<BookingStatus | ReviewStatus, string> = {
 
 export function StatusBadge({ status }: { status: BookingStatus | ReviewStatus }) {
   return (
-    <span className={`rounded-md px-2 py-1 text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>
+    <span className={`rounded-md px-2 py-1 text-sm font-medium capitalize ${STATUS_STYLES[status]}`}>
       {status}
     </span>
   );

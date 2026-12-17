@@ -72,7 +72,7 @@ function SectionHeading({ id, eyebrow, title, description, center }: {
 }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && <p className="text-sm text-muted">{eyebrow}</p>}
+      {eyebrow && <p className="text-base text-muted">{eyebrow}</p>}
       <h2 id={id} className="mt-2 text-3xl sm:text-4xl">{title}</h2>
       {description && <p className="mt-3 text-muted">{description}</p>}
     </div>
@@ -95,8 +95,8 @@ export function HomeServices() {
               <Icon name={service.icon} size={20} />
             </span>
             <h3 className="mt-5 text-xl">{service.title}</h3>
-            <p className="mt-2 flex-1 text-sm leading-6 text-muted">{service.detail}</p>
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <p className="mt-2 flex-1 text-base leading-6 text-muted">{service.detail}</p>
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-base">
               {service.activities.map((activity) => (
                 <li key={activity} className="flex items-center gap-2">
                   <ActivityDot activity={activity} />
@@ -104,7 +104,7 @@ export function HomeServices() {
                 </li>
               ))}
             </ul>
-            <Link href="#booking" className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-hover">
+            <Link href="#booking" className="mt-6 inline-flex items-center gap-1 text-base font-medium text-primary hover:text-primary-hover">
               Plan your event <span aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
             </Link>
           </Card>
@@ -127,9 +127,9 @@ export function HowBookingWorks() {
       <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-3">
         {steps.map(([title, detail], index) => (
           <li key={title} className="border-t border-foreground/80 pt-5">
-            <span aria-hidden="true" className="font-mono text-sm tabular-nums text-muted">0{index + 1}</span>
+            <span aria-hidden="true" className="font-mono text-base tabular-nums text-muted">0{index + 1}</span>
             <h3 className="mt-3 text-lg">{title}</h3>
-            <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
+            <p className="mt-2 text-base leading-6 text-muted">{detail}</p>
           </li>
         ))}
       </ol>
@@ -156,11 +156,11 @@ export function HomeTeam() {
             <Portrait who={person.who} className="h-14 w-14" />
             <div>
               <p className="font-display text-lg font-medium">{person.name}</p>
-              <p className="text-sm text-muted">{person.line}</p>
+              <p className="text-base text-muted">{person.line}</p>
             </div>
           </Card>
         ))}
-        <Link href="/about" className="inline-flex items-center gap-1 pt-1 text-sm font-medium text-primary hover:text-primary-hover">
+        <Link href="/about" className="inline-flex items-center gap-1 pt-1 text-base font-medium text-primary hover:text-primary-hover">
           Read our story <span aria-hidden="true">→</span>
         </Link>
       </div>
@@ -173,7 +173,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
     <section aria-labelledby="testimonials-title" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SectionHeading id="testimonials-title" eyebrow="Kind words" title="From the families" />
-        <Link href="/reviews" className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
+        <Link href="/reviews" className="text-base font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
           All reviews
         </Link>
       </div>
@@ -185,7 +185,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
               <blockquote className="mt-4 flex-1 whitespace-pre-wrap break-words leading-relaxed">
                 “{review.comment}”
               </blockquote>
-              <p className="mt-5 flex gap-1.5 break-words text-sm font-medium text-muted">
+              <p className="mt-5 flex gap-1.5 break-words text-base font-medium text-muted">
                 <span aria-hidden="true">—</span>
                 <span>{review.name}</span>
               </p>
@@ -195,7 +195,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
       ) : (
         <Card flat className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted">Have we helped with your event? We’d love to hear how it went.</p>
-          <Link href="/reviews" className={buttonClasses({ variant: "secondary", className: "inline-block shrink-0" })}>
+          <Link href="/reviews" className={buttonClasses({ variant: "secondary", className: "shrink-0" })}>
             Share your experience
           </Link>
         </Card>
@@ -221,7 +221,7 @@ export function HomeFaq() {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden after:flex after:h-7 after:w-7 after:shrink-0 after:items-center after:justify-center after:rounded-md after:bg-raised after:text-foreground after:transition-transform after:duration-150 after:content-['+'] group-open:after:rotate-45">
               {question}
             </summary>
-            <p className="mt-3 pr-10 text-sm leading-relaxed text-muted">{answer}</p>
+            <p className="mt-3 pr-10 text-base leading-relaxed text-muted">{answer}</p>
           </details>
         ))}
       </div>

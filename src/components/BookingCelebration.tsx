@@ -32,7 +32,7 @@ export default function BookingCelebration() {
           startVelocity: 28,
           ticks: 100,
           origin: { y: 0.65 },
-          colors: ["#7c3aed", "#fb7185", "#f59e0b"],
+          colors: ["#6d28d9", "#e4572e", "#d99a00", "#1f9d8a", "#d6477a"],
           disableForReducedMotion: true,
         });
       })

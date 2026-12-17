@@ -45,7 +45,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-14">
       <FadeIn className="mx-auto max-w-2xl text-center">
-        <p className="text-sm text-muted">About us</p>
+        <p className="text-base text-muted">About us</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">Two friends, a lot of fun</h1>
         <p className="mt-4 text-lg text-muted">
           We&rsquo;re two friends who love turning parties and get-togethers
@@ -64,11 +64,11 @@ export default function AboutPage() {
                 {/* Photo placeholder — replace with a real photo, see comment above */}
                 <Portrait who={person.who} className="h-24 w-24" />
                 <h2 className="mt-5 text-2xl">{person.name}</h2>
-                <p className="text-sm text-muted">{person.role} · {person.ages}</p>
+                <p className="text-base text-muted">{person.role} · {person.ages}</p>
                 <p className="mt-3 leading-relaxed text-muted">{person.bio}</p>
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${person.name.split(" ")[0]}'s favorite activities`}>
                   {person.favorites.map((favorite) => (
-                    <li key={favorite} className="rounded-md bg-raised px-2.5 py-1 text-xs text-foreground">
+                    <li key={favorite} className="rounded-md bg-raised px-2.5 py-1 text-sm text-foreground">
                       {favorite}
                     </li>
                   ))}
@@ -86,7 +86,7 @@ export default function AboutPage() {
             <Card key={promise.title} flat className="p-5">
               <Icon name={promise.icon} size={20} className="text-muted" />
               <h3 className="mt-3 font-medium">{promise.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{promise.text}</p>
+              <p className="mt-1 text-base leading-relaxed text-muted">{promise.text}</p>
             </Card>
           ))}
         </div>

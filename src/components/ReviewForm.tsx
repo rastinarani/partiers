@@ -45,7 +45,7 @@ export default function ReviewForm() {
       <Card className="p-6 text-center" role="status" tabIndex={-1}
         ref={(element) => { element?.focus(); }}>
         <p className="font-medium">Thanks for the review</p>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-base text-muted">
           It&rsquo;ll show up here once we&rsquo;ve approved it.
         </p>
       </Card>
@@ -53,7 +53,7 @@ export default function ReviewForm() {
   }
 
   return (
-    <Card id="leave-review" className="scroll-mt-24 p-6">
+    <Card id="leave-review" className="scroll-mt-24 p-4 sm:p-6">
       <form onSubmit={handleSubmit}>
         <PublicFormProtection protection={protection} />
         <h2 className="mb-4 text-lg font-medium">Leave a review</h2>
@@ -72,7 +72,7 @@ export default function ReviewForm() {
           </div>
 
           <div>
-            <p className="mb-1 text-sm font-medium">Rating</p>
+            <p className="mb-1 text-base font-medium">Rating</p>
             <StarRating value={rating} onChange={setRating} />
           </div>
 

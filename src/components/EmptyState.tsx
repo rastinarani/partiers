@@ -15,13 +15,13 @@ export default function EmptyState({
   return (
     <Card flat className="p-6 text-center">
       <h3 className="font-medium">{title}</h3>
-      <p className="mt-2 text-sm text-muted">{description}</p>
+      <p className="mt-2 text-base text-muted">{description}</p>
       {href && action && (
         <Link
           href={href}
           className={buttonClasses({
             variant: "secondary",
-            className: "mt-4 inline-block",
+            className: "mt-4",
           })}
         >
           {action}

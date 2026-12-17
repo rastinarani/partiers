@@ -27,9 +27,9 @@ export default async function ReviewsPage() {
     : 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-14">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <FadeIn className="max-w-2xl">
-        <p className="text-sm text-muted">Reviews</p>
+        <p className="text-base text-muted">Reviews</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">
           What families are saying
         </h1>
@@ -48,7 +48,7 @@ export default async function ReviewsPage() {
               <p className="font-display text-5xl font-medium tabular-nums">{average.toFixed(1)}</p>
               <div>
                 <StarRating value={Math.round(average)} readOnly />
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-base text-muted">
                   Average from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
                 </p>
               </div>
@@ -74,7 +74,7 @@ export default async function ReviewsPage() {
                     </span>
                     <div>
                       <p className="font-medium">{review.name}</p>
-                      <p className="text-xs text-muted">{formatMonth(review.createdAt)}</p>
+                      <p className="text-sm text-muted">{formatMonth(review.createdAt)}</p>
                     </div>
                   </div>
                   <StarRating value={review.rating} readOnly size="sm" />

@@ -26,7 +26,7 @@ export default function Navigation({ userName }: { userName?: string }) {
   }, [pathname]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 640px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const onResize = () => { if (desktop.matches) dialog.current?.close(); };
     desktop.addEventListener("change", onResize);
     return () => desktop.removeEventListener("change", onResize);
@@ -41,11 +41,11 @@ export default function Navigation({ userName }: { userName?: string }) {
 
   function navigationLinks(mobile = false) {
     const linkClass = mobile
-      ? "block rounded-lg px-4 py-3 hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground"
-      : "rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground";
+      ? "flex min-h-12 items-center rounded-lg px-4 py-3 text-lg hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground"
+      : "inline-flex min-h-11 items-center rounded-lg px-3 transition-colors duration-150 hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
     const accountClass = mobile
-      ? "block rounded-lg px-4 py-3 text-foreground break-words hover:bg-raised"
-      : "max-w-40 truncate rounded-lg px-3 py-2 text-foreground transition-colors duration-150 hover:bg-raised";
+      ? "flex min-h-12 items-center rounded-lg px-4 py-3 text-lg text-foreground break-words hover:bg-raised"
+      : "inline-flex min-h-11 max-w-40 items-center truncate rounded-lg px-3 text-foreground transition-colors duration-150 hover:bg-raised";
     return <>
       {links.map(({ href, label }) => (
         <Link key={href} href={href} className={linkClass} onClick={close}
@@ -68,13 +68,16 @@ export default function Navigation({ userName }: { userName?: string }) {
   }
 
   return <>
-    <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-1.5 text-sm font-medium text-muted sm:flex">
+    <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-1 text-base font-medium text-muted lg:flex">
       {navigationLinks()}
     </nav>
-    <Button variant="secondary" className="flex min-h-11 items-center gap-2 sm:hidden"
+    <Link href="/#booking" className={buttonClasses({ size: "sm", className: "max-sm:hidden lg:hidden" })}>
+      Book a party
+    </Link>
+    <Button variant="secondary" size="sm" className="gap-2 lg:hidden"
       aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-menu"
       onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
-      <Icon name="menu" size={18} />
+      <Icon name="menu" size={20} />
       Menu
     </Button>
     <dialog ref={dialog} id="mobile-menu" aria-labelledby="mobile-menu-title"
@@ -97,13 +100,13 @@ export default function Navigation({ userName }: { userName?: string }) {
         transition={{ type: "tween", duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="ml-auto flex h-full w-[min(22rem,90%)] flex-col overflow-y-auto bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <h2 id="mobile-menu-title" className="text-lg">Partiers</h2>
-          <Button variant="secondary" onClick={close} autoFocus aria-label="Close menu" className="min-h-11"><Icon name="close" size={18} /></Button>
+          <h2 id="mobile-menu-title" className="text-2xl">Menu</h2>
+          <Button variant="secondary" size="sm" onClick={close} autoFocus aria-label="Close menu" className="gap-2"><Icon name="close" size={18} />Close</Button>
         </div>
         <nav aria-label="Mobile navigation" className="flex flex-col gap-2 font-medium text-muted">
           {navigationLinks(true)}
         </nav>
-        <p className="mt-auto pt-8 text-sm text-muted">A little more fun for families in Metro Vancouver.</p>
+        <p className="mt-auto pt-8 text-base text-muted">Kids’ party fun across Metro Vancouver.</p>
       </motion.div>}
     </dialog>
   </>;
