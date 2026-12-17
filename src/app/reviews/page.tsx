@@ -28,8 +28,8 @@ export default async function ReviewsPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <FadeIn className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Reviews</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
+        <p className="text-sm text-muted">Reviews</p>
+        <h1 className="mt-2 text-4xl sm:text-5xl">
           What families are saying
         </h1>
         <p className="mt-3 text-lg text-muted">
@@ -40,8 +40,8 @@ export default async function ReviewsPage() {
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           {reviews.length > 0 && (
-            <Card flat className="flex flex-wrap items-center gap-5 bg-gradient-to-br from-primary-soft to-secondary-soft p-6">
-              <p className="font-display text-5xl font-extrabold">{average.toFixed(1)}</p>
+            <Card flat className="flex flex-wrap items-center gap-5 bg-raised p-6">
+              <p className="font-display text-5xl font-medium tabular-nums">{average.toFixed(1)}</p>
               <div>
                 <StarRating value={Math.round(average)} readOnly />
                 <p className="mt-1 text-sm text-muted">
@@ -65,11 +65,11 @@ export default async function ReviewsPage() {
               <Card key={review._id} className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span aria-hidden="true" className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft font-bold text-primary">
+                    <span aria-hidden="true" className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-raised font-medium text-foreground">
                       {review.name.trim().charAt(0).toUpperCase()}
                     </span>
                     <div>
-                      <p className="font-semibold">{review.name}</p>
+                      <p className="font-medium">{review.name}</p>
                       <p className="text-xs text-muted">{formatMonth(review.createdAt)}</p>
                     </div>
                   </div>

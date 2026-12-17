@@ -41,7 +41,7 @@ export default function ProfileForm({
 
   return (
     <Card className="p-6">
-      <h3 className="font-semibold">Your details</h3>
+      <h3 className="font-medium">Your details</h3>
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div>
           <Label htmlFor="profile-name">Name</Label>
@@ -82,7 +82,7 @@ export default function ProfileForm({
           </Button>
           {status === "saved" && (
             <span className="text-sm font-medium text-success" role="status">
-              Saved!
+              Saved
             </span>
           )}
         </div>

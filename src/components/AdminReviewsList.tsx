@@ -80,7 +80,7 @@ export default function AdminReviewsList({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <p className="font-semibold">{r.name}</p>
+                <p className="font-medium">{r.name}</p>
                 <StarRating value={r.rating} readOnly size="sm" />
               </div>
               <p className="mt-1 text-sm text-muted">{r.comment}</p>

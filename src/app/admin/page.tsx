@@ -10,7 +10,7 @@ import { getAllReviews } from "@/lib/reviews";
 import AdminBookingsList from "@/components/AdminBookingsList";
 import AdminReviewsList from "@/components/AdminReviewsList";
 import LogoutButton from "@/components/LogoutButton";
-import { buttonClasses, Card } from "@/components/ui";
+import { buttonClasses, Card, Icon, type IconName } from "@/components/ui";
 import { countdownLabel } from "@/lib/calendarLinks";
 import { formatTimeRange } from "@/lib/schedule";
 
@@ -40,11 +40,11 @@ export default async function AdminDashboardPage() {
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const thisWeek = upcomingConfirmed.filter((b) => b.date < weekEndString);
   const nextUp = upcomingConfirmed[0];
-  const stats = [
-    { label: "Requests to review", value: pendingCount, tint: "bg-accent/15 text-accent-foreground", icon: "📥" },
-    { label: "Events this week", value: thisWeek.length, tint: "bg-primary-soft text-primary", icon: "🎉" },
-    { label: "Upcoming confirmed", value: upcomingConfirmed.length, tint: "bg-success-soft text-success", icon: "✅" },
-    { label: "Reviews to approve", value: pendingReviewCount, tint: "bg-secondary-soft text-secondary-strong", icon: "⭐" },
+  const stats: { label: string; value: number; icon: IconName }[] = [
+    { label: "Requests to review", value: pendingCount, icon: "inbox" },
+    { label: "Events this week", value: thisWeek.length, icon: "calendar" },
+    { label: "Upcoming confirmed", value: upcomingConfirmed.length, icon: "check" },
+    { label: "Reviews to approve", value: pendingReviewCount, icon: "star" },
   ];
 
   return (
@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
             Signed in as <span className="font-medium text-foreground">{admin.name}</span> (
             {admin.email})
           </p>
-          <h1 className="text-3xl font-bold">Hi {admin.name.split(" ")[0]} 👋</h1>
+          <h1 className="text-3xl">Dashboard</h1>
           <p className="mt-1 text-muted">
             {pendingCount} pending booking{pendingCount === 1 ? "" : "s"} &middot;{" "}
             {pendingReviewCount} pending review{pendingReviewCount === 1 ? "" : "s"}
@@ -73,11 +73,11 @@ export default async function AdminDashboardPage() {
         {stats.map((stat) => (
           <li key={stat.label}>
             <Card className="flex h-full items-center gap-3 p-4">
-              <span aria-hidden="true" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${stat.tint}`}>
-                {stat.icon}
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-raised text-muted">
+                <Icon name={stat.icon} />
               </span>
               <div>
-                <p className="font-display text-2xl font-bold leading-none">{stat.value}</p>
+                <p className="font-display text-2xl font-medium leading-none tabular-nums">{stat.value}</p>
                 <p className="mt-1 text-xs text-muted">{stat.label}</p>
               </div>
             </Card>
@@ -86,10 +86,10 @@ export default async function AdminDashboardPage() {
       </ul>
 
       {nextUp && (
-        <Card flat className="mb-10 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-primary-soft to-secondary-soft p-5">
+        <Card flat className="mb-10 flex flex-wrap items-center justify-between gap-3 bg-raised p-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Next confirmed event · {countdownLabel(nextUp.date, today)}</p>
-            <p className="font-display mt-1 text-lg font-bold">
+            <p className="text-sm text-muted">Next confirmed event · {countdownLabel(nextUp.date, today)}</p>
+            <p className="font-display mt-1 text-lg font-medium">
               {new Date(`${nextUp.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
               {" · "}
               {formatTimeRange(nextUp.time, nextUp.durationMinutes)}
@@ -105,12 +105,12 @@ export default async function AdminDashboardPage() {
       )}
 
       <section className="mb-12">
-        <h2 className="mb-4 text-xl font-semibold">Booking requests</h2>
+        <h2 className="mb-4 text-xl">Booking requests</h2>
         <AdminBookingsList initialBookings={bookings} today={today} />
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-semibold">Reviews</h2>
+        <h2 className="mb-4 text-xl">Reviews</h2>
         <AdminReviewsList initialReviews={reviews} />
       </section>
     </div>

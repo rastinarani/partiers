@@ -18,26 +18,25 @@ export default function NextEventCard({ booking, today }: { booking: Booking; to
   return (
     <section
       aria-labelledby="next-event-title"
-      className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-secondary-strong to-secondary p-6 text-white shadow-xl shadow-primary/20 sm:p-8"
+      className="rounded-2xl bg-foreground p-6 text-card sm:p-8"
     >
-      <div aria-hidden="true" className="bg-dots absolute inset-0 opacity-25" />
-      <div className="relative">
+      <div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-sm text-card/75">
             {confirmed ? "Your next event" : "Waiting for confirmation"}
           </span>
-          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-primary">
+          <span className="rounded-md bg-card px-2 py-1 text-xs font-medium text-foreground">
             {countdownLabel(booking.date, today)}
           </span>
         </div>
-        <h2 id="next-event-title" className="mt-4 text-3xl font-bold sm:text-4xl">
+        <h2 id="next-event-title" className="mt-4 text-3xl sm:text-4xl">
           {formatLongDate(booking.date)}
         </h2>
-        <p className="mt-1 text-lg text-white/90">
+        <p className="mt-1 text-lg text-card/85">
           {formatTimeRange(booking.time, booking.durationMinutes)} · {booking.childName}
           {booking.numberOfChildren > 1 ? ` + ${booking.numberOfChildren - 1} more` : ""}
         </p>
-        <div className="text-white/80 [&_p]:text-white/80">
+        <div className="text-card/75 [&_p]:text-card/75">
           <EventDetails booking={booking} />
         </div>
         {confirmed ? (
@@ -45,7 +44,7 @@ export default function NextEventCard({ booking, today }: { booking: Booking; to
             <AddToCalendar booking={booking} />
           </div>
         ) : (
-          <p className="mt-5 text-sm text-white/85">
+          <p className="mt-5 text-sm text-card/80">
             Nikki and Manna will get in touch to confirm the details. We’ll show it here once it’s set.
           </p>
         )}

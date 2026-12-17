@@ -5,10 +5,10 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-6 py-16">
       <Card className="p-8 text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+        <p className="text-sm text-muted">
           404 · Page not found
         </p>
-        <h1 className="mt-3 text-3xl font-bold">We couldn’t find that page</h1>
+        <h1 className="mt-3 text-3xl font-medium">We couldn’t find that page</h1>
         <p className="mt-3 text-muted">
           The link may be out of date, or the page may have moved. Let’s get you
           back to the party planning.

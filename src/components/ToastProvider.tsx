@@ -68,7 +68,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <FadeIn key={toast.id}>
             <div
-              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border bg-card p-4 shadow-lg ${toast.kind === "error" ? "border-danger/30" : "border-success/30"}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-card p-4 shadow-[0_8px_24px_rgba(31,27,22,0.1)] ${toast.kind === "error" ? "border-danger/30" : "border-success/30"}`}
             >
               <p
                 role={toast.kind === "error" ? "alert" : "status"}

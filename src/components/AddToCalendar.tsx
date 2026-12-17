@@ -2,7 +2,7 @@
 
 import { googleCalendarUrl, icsContent } from "@/lib/calendarLinks";
 import type { Booking } from "@/lib/types";
-import { buttonClasses } from "./ui";
+import { buttonClasses, Icon } from "./ui";
 
 export default function AddToCalendar({ booking, compact }: { booking: Booking; compact?: boolean }) {
   function downloadIcs() {
@@ -24,16 +24,16 @@ export default function AddToCalendar({ booking, compact }: { booking: Booking; 
         href={googleCalendarUrl(booking)}
         target="_blank"
         rel="noopener noreferrer"
-        className={buttonClasses({ variant: "secondary", size, className: "bg-card" })}
+        className={buttonClasses({ variant: "secondary", size, className: "inline-flex items-center gap-2" })}
       >
-        <span aria-hidden="true">📅</span> Google Calendar
+        <Icon name="calendar" size={16} /> Google Calendar
       </a>
       <button
         type="button"
         onClick={downloadIcs}
-        className={buttonClasses({ variant: "secondary", size, className: "bg-card" })}
+        className={buttonClasses({ variant: "secondary", size, className: "inline-flex items-center gap-2" })}
       >
-        <span aria-hidden="true">⬇️</span> Apple / Outlook
+        <Icon name="download" size={16} /> Apple / Outlook
       </button>
     </div>
   );

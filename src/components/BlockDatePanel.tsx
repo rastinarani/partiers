@@ -49,7 +49,7 @@ export default function BlockDatePanel({
   if (blockedReason !== null) {
     return (
       <Card flat className="mb-4 bg-danger-soft/40 p-4">
-        <p className="text-sm font-semibold">This date is blocked</p>
+        <p className="text-sm font-medium">This date is blocked</p>
         {blockedReason && (
           <p className="mt-1 text-sm text-muted">{blockedReason}</p>
         )}

@@ -43,7 +43,7 @@ export default async function AccountPage() {
     <div className="mx-auto max-w-4xl space-y-10 px-6 py-12">
       <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="flex items-center gap-4">
-          <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-xl font-bold text-white">
+          <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-foreground text-xl font-medium text-card">
             {user.name
               .split(" ")
               .map((w) => w[0])
@@ -52,9 +52,7 @@ export default async function AccountPage() {
               .toUpperCase()}
           </div>
           <div>
-            <h1 className="text-2xl font-bold">
-              Hi, {user.name}! &#127881;
-            </h1>
+            <h1 className="text-2xl">{user.name}</h1>
             <p className="mt-1 text-sm text-muted">{user.email}</p>
           </div>
         </div>
@@ -69,14 +67,14 @@ export default async function AccountPage() {
       {nextEvent && <NextEventCard booking={nextEvent} today={today} />}
 
       <section aria-labelledby="my-bookings-title">
-        <h2 id="my-bookings-title" className="mb-4 text-2xl font-bold">
+        <h2 id="my-bookings-title" className="mb-4 text-2xl">
           My bookings
         </h2>
         <MyBookings upcoming={upcoming} past={past} />
       </section>
 
       <section aria-labelledby="settings-title">
-        <h2 id="settings-title" className="mb-4 text-2xl font-bold">
+        <h2 id="settings-title" className="mb-4 text-2xl">
           Account settings
         </h2>
         <div className="grid gap-6 md:grid-cols-2 md:items-start">

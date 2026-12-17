@@ -25,8 +25,7 @@ export default function MyBookings({
   if (upcoming.length === 0 && past.length === 0) {
     return (
       <Card flat className="p-8 text-center">
-        <div className="text-3xl">&#127880;</div>
-        <h2 className="mt-2 text-lg font-semibold">No bookings yet</h2>
+        <h2 className="text-lg font-medium">No bookings yet</h2>
         <p className="mt-1 text-sm text-muted">
           When you request a party while logged in, it&rsquo;ll show up here.
         </p>
@@ -65,7 +64,7 @@ function BookingSection({
 }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">
+      <h2 className="mb-3 text-lg font-medium">
         {title} <span className="text-sm font-normal text-muted">({bookings.length})</span>
       </h2>
       {bookings.length === 0 ? (
@@ -84,7 +83,7 @@ function BookingSection({
                 className={`flex flex-wrap items-center justify-between gap-3 p-5 ${muted ? "opacity-80" : ""}`}
               >
                 <div>
-                  <p className="font-semibold">
+                  <p className="font-medium">
                     {formatDate(b.date)} &middot; {formatTimeRange(b.time, b.durationMinutes)}
                   </p>
                   {b.referenceCode && (

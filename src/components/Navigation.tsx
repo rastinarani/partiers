@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import LoginLink from "./LoginLink";
 import { useReducedMotionSetting } from "./motion/MotionProvider";
-import { Button, buttonClasses } from "./ui";
+import { Button, buttonClasses, Icon } from "./ui";
 
 const links = [
   { href: "/", label: "Home" },
@@ -41,11 +41,11 @@ export default function Navigation({ userName }: { userName?: string }) {
 
   function navigationLinks(mobile = false) {
     const linkClass = mobile
-      ? "block rounded-xl px-4 py-3 hover:bg-primary-soft hover:text-primary aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
-      : "rounded-full px-3 py-2 transition-colors hover:bg-primary-soft/60 hover:text-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary";
+      ? "block rounded-lg px-4 py-3 hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground"
+      : "rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-raised hover:text-foreground aria-[current=page]:bg-raised aria-[current=page]:text-foreground";
     const accountClass = mobile
-      ? "block rounded-xl border border-card-border px-4 py-3 text-primary break-words"
-      : "max-w-40 truncate rounded-full border border-card-border px-3 py-2 text-foreground transition-colors hover:border-primary/40 hover:text-primary";
+      ? "block rounded-lg px-4 py-3 text-foreground break-words hover:bg-raised"
+      : "max-w-40 truncate rounded-lg px-3 py-2 text-foreground transition-colors duration-150 hover:bg-raised";
     return <>
       {links.map(({ href, label }) => (
         <Link key={href} href={href} className={linkClass} onClick={close}
@@ -61,7 +61,7 @@ export default function Navigation({ userName }: { userName?: string }) {
         </Link>
       ) : <LoginLink className={accountClass} onClick={close} />}
       <Link href="/#booking" onClick={close}
-        className={buttonClasses({ size: "sm", className: mobile ? "mt-2 block rounded-xl! px-4! py-3! text-center text-base!" : "rounded-full! px-4! py-2!" })}>
+        className={buttonClasses({ size: "sm", className: mobile ? "mt-2 block px-4! py-3! text-center text-base!" : "ml-1 px-4! py-2!" })}>
         Book now
       </Link>
     </>;
@@ -74,9 +74,7 @@ export default function Navigation({ userName }: { userName?: string }) {
     <Button variant="secondary" className="flex min-h-11 items-center gap-2 sm:hidden"
       aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-menu"
       onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
+      <Icon name="menu" size={18} />
       Menu
     </Button>
     <dialog ref={dialog} id="mobile-menu" aria-labelledby="mobile-menu-title"
@@ -96,11 +94,11 @@ export default function Navigation({ userName }: { userName?: string }) {
       {open && <motion.div
         data-motion="drawer"
         initial={reduced ? false : { x: "100%" }} animate={{ x: 0 }}
-        transition={{ type: "tween", duration: reduced ? 0 : 0.24, ease: "easeOut" }}
-        className="ml-auto flex h-full w-[min(22rem,90%)] flex-col overflow-y-auto bg-card p-5 shadow-xl">
+        transition={{ type: "tween", duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="ml-auto flex h-full w-[min(22rem,90%)] flex-col overflow-y-auto bg-card p-5 shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <h2 id="mobile-menu-title" className="text-lg font-semibold">Explore Partiers</h2>
-          <Button variant="secondary" onClick={close} autoFocus aria-label="Close menu" className="min-h-11">✕</Button>
+          <h2 id="mobile-menu-title" className="text-lg">Partiers</h2>
+          <Button variant="secondary" onClick={close} autoFocus aria-label="Close menu" className="min-h-11"><Icon name="close" size={18} /></Button>
         </div>
         <nav aria-label="Mobile navigation" className="flex flex-col gap-2 font-medium text-muted">
           {navigationLinks(true)}

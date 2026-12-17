@@ -28,7 +28,7 @@ export default function BookingSummaryDetails({
       "Activities",
       s.activities.length
         ? s.activities.map((a) => ACTIVITIES[a]).join(", ")
-        : "Up to you!",
+        : "Up to you",
     ],
     ["Your details", `${s.parentName} · ${s.contact}`],
   ];

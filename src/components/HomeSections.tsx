@@ -2,32 +2,27 @@ import Link from "next/link";
 import type { Review } from "@/lib/types";
 import StarRating from "./StarRating";
 import FadeIn from "./motion/FadeIn";
-import { buttonClasses, Card } from "./ui";
+import { ACTIVITIES, type Activity } from "@/lib/eventOptions";
+import { ActivityDot, buttonClasses, Card, Icon, type IconName } from "./ui";
 
-const services = [
+const services: { icon: IconName; title: string; detail: string; activities: Activity[] }[] = [
   {
-    icon: "🎂",
-    tint: "bg-secondary-soft",
+    icon: "cake",
     title: "Birthday parties",
-    detail:
-      "Make room for games, crafts and a birthday child with plenty of ideas.",
-    activities: "Group games · crafts · scavenger hunts",
+    detail: "Make room for games, crafts and a birthday child with plenty of ideas.",
+    activities: ["games", "crafts", "scavengerHunt"],
   },
   {
-    icon: "🧸",
-    tint: "bg-primary-soft",
+    icon: "blocks",
     title: "Playdates",
-    detail:
-      "Give a small get-together a plan, with activities chosen around the children’s ages and interests.",
-    activities: "Creative time · games · shared activities",
+    detail: "Give a small get-together a plan, with activities chosen around the children’s ages and interests.",
+    activities: ["crafts", "games"],
   },
   {
-    icon: "🏡",
-    tint: "bg-accent/15",
+    icon: "house",
     title: "Family gatherings",
-    detail:
-      "Bring some kid-focused fun to a gathering with cousins, friends and family.",
-    activities: "Games · face painting · balloon animals",
+    detail: "Bring some kid-focused fun to a gathering with cousins, friends and family.",
+    activities: ["games", "facePainting", "balloonAnimals"],
   },
 ];
 const questions = [
@@ -77,8 +72,8 @@ function SectionHeading({ id, eyebrow, title, description, center }: {
 }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && <p className="text-sm font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
-      <h2 id={id} className="mt-2 text-3xl font-bold sm:text-4xl">{title}</h2>
+      {eyebrow && <p className="text-sm text-muted">{eyebrow}</p>}
+      <h2 id={id} className="mt-2 text-3xl sm:text-4xl">{title}</h2>
       {description && <p className="mt-3 text-muted">{description}</p>}
     </div>
   );
@@ -95,15 +90,22 @@ export function HomeServices() {
       />
       <div className="grid gap-5 md:grid-cols-3">
         {services.map((service) => (
-          <Card key={service.title} className="group flex flex-col p-6 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
-            <span aria-hidden="true" className={`flex h-12 w-12 items-center justify-center rounded-2xl text-2xl ${service.tint}`}>
-              {service.icon}
+          <Card key={service.title} className="group flex flex-col p-6">
+            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-raised text-foreground">
+              <Icon name={service.icon} size={20} />
             </span>
-            <h3 className="mt-5 text-xl font-bold">{service.title}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{service.detail}</p>
-            <p className="mt-5 text-sm font-medium text-primary">{service.activities}</p>
-            <Link href="#booking" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-foreground group-hover:text-primary">
-              Plan your event <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+            <h3 className="mt-5 text-xl">{service.title}</h3>
+            <p className="mt-2 flex-1 text-sm leading-6 text-muted">{service.detail}</p>
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              {service.activities.map((activity) => (
+                <li key={activity} className="flex items-center gap-2">
+                  <ActivityDot activity={activity} />
+                  {ACTIVITIES[activity]}
+                </li>
+              ))}
+            </ul>
+            <Link href="#booking" className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-hover">
+              Plan your event <span aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
             </Link>
           </Card>
         ))}
@@ -120,32 +122,25 @@ const steps = [
 
 export function HowBookingWorks() {
   return (
-    <section aria-labelledby="how-title" className="relative overflow-hidden rounded-[2rem] bg-foreground px-6 py-12 text-white sm:px-10">
-      <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/40 blur-3xl" />
-      <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-secondary/30 blur-3xl" />
-      <div className="relative">
-        <p className="text-sm font-semibold uppercase tracking-wider text-secondary">How it works</p>
-        <h2 id="how-title" className="mt-2 text-3xl font-bold sm:text-4xl">From idea to party, in three steps</h2>
-        <ol className="mt-10 grid gap-8 md:grid-cols-3">
-          {steps.map(([title, detail], index) => (
-            <li key={title} className="relative">
-              <span aria-hidden="true" className="font-display flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-lg font-bold">
-                {index + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/75">{detail}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section aria-labelledby="how-title">
+      <SectionHeading id="how-title" eyebrow="How it works" title="From idea to party, in three steps" />
+      <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-3">
+        {steps.map(([title, detail], index) => (
+          <li key={title} className="border-t border-foreground/80 pt-5">
+            <span aria-hidden="true" className="font-mono text-sm tabular-nums text-muted">0{index + 1}</span>
+            <h3 className="mt-3 text-lg">{title}</h3>
+            <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
 
 export function HomeTeam() {
   const people = [
-    { initials: "NM", name: "Nikki", tint: "from-primary to-secondary", line: "Scavenger hunts, crafts & group games" },
-    { initials: "MG", name: "Manna", tint: "from-secondary-strong to-accent", line: "Face painting, balloons & party themes" },
+    { initials: "NM", name: "Nikki", tint: "bg-foreground text-card", line: "Scavenger hunts, crafts and group games" },
+    { initials: "MG", name: "Manna", tint: "bg-raised text-foreground", line: "Face painting, balloons and party themes" },
   ];
   return (
     <section aria-labelledby="team-title" className="grid items-center gap-10 md:grid-cols-2">
@@ -158,16 +153,16 @@ export function HomeTeam() {
       <div className="space-y-3">
         {people.map((person) => (
           <Card key={person.name} className="flex items-center gap-4 p-4">
-            <span aria-hidden="true" className={`font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-bold text-white ${person.tint}`}>
+            <span aria-hidden="true" className={`font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-lg font-medium ${person.tint}`}>
               {person.initials}
             </span>
             <div>
-              <p className="font-display text-lg font-bold">{person.name}</p>
+              <p className="font-display text-lg font-medium">{person.name}</p>
               <p className="text-sm text-muted">{person.line}</p>
             </div>
           </Card>
         ))}
-        <Link href="/about" className="inline-flex items-center gap-1 pt-1 text-sm font-semibold text-primary hover:underline">
+        <Link href="/about" className="inline-flex items-center gap-1 pt-1 text-sm font-medium text-primary hover:text-primary-hover">
           Read our story <span aria-hidden="true">→</span>
         </Link>
       </div>
@@ -180,7 +175,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
     <section aria-labelledby="testimonials-title" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SectionHeading id="testimonials-title" eyebrow="Kind words" title="From the families" />
-        <Link href="/reviews" className="text-sm font-semibold text-primary underline underline-offset-4">
+        <Link href="/reviews" className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
           All reviews
         </Link>
       </div>
@@ -192,7 +187,7 @@ export function HomeTestimonials({ reviews }: { reviews: Review[] }) {
               <blockquote className="mt-4 flex-1 whitespace-pre-wrap break-words leading-relaxed">
                 “{review.comment}”
               </blockquote>
-              <p className="mt-5 flex gap-1.5 break-words text-sm font-semibold text-muted">
+              <p className="mt-5 flex gap-1.5 break-words text-sm font-medium text-muted">
                 <span aria-hidden="true">—</span>
                 <span>{review.name}</span>
               </p>
@@ -222,10 +217,10 @@ export function HomeFaq() {
           description="Still curious? Email us any time; we’re happy to help you plan."
         />
       </FadeIn>
-      <div className="divide-y divide-card-border rounded-3xl border border-card-border bg-card px-6">
+      <div className="divide-y divide-card-border rounded-2xl border border-card-border bg-card px-6">
         {questions.map(({ question, answer }) => (
           <details key={question} className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden after:flex after:h-7 after:w-7 after:shrink-0 after:items-center after:justify-center after:rounded-full after:bg-primary-soft after:text-primary after:transition-transform after:duration-200 after:content-['+'] group-open:after:rotate-45">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden after:flex after:h-7 after:w-7 after:shrink-0 after:items-center after:justify-center after:rounded-md after:bg-raised after:text-foreground after:transition-transform after:duration-150 after:content-['+'] group-open:after:rotate-45">
               {question}
             </summary>
             <p className="mt-3 pr-10 text-sm leading-relaxed text-muted">{answer}</p>
@@ -238,17 +233,14 @@ export function HomeFaq() {
 
 export function HomeFinalCta() {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-secondary-strong to-secondary px-6 py-14 text-center text-white sm:px-12">
-      <div aria-hidden="true" className="bg-dots absolute inset-0 opacity-30" />
-      <div className="relative">
-        <h2 className="text-3xl font-bold sm:text-4xl">Ready to make it a party?</h2>
-        <p className="mx-auto mt-3 max-w-md text-white/85">
-          Send a request in a couple of minutes. No payment needed, and nothing is booked until we confirm with you.
-        </p>
-        <Link href="#booking" className="mt-7 inline-block rounded-full bg-white px-7 py-3 text-base font-semibold text-primary shadow-lg transition-transform hover:-translate-y-0.5">
-          Start your request
-        </Link>
-      </div>
+    <section className="rounded-2xl bg-foreground px-6 py-14 text-center text-card sm:px-12">
+      <h2 className="text-3xl sm:text-4xl">Ready to book a party?</h2>
+      <p className="mx-auto mt-3 max-w-md text-card/75">
+        Send a request in a couple of minutes. No payment needed, and nothing is booked until we confirm with you.
+      </p>
+      <Link href="#booking" className="mt-8 inline-block rounded-lg bg-card px-6 py-3 text-base font-medium text-foreground transition-colors duration-150 hover:bg-raised">
+        Start your request
+      </Link>
     </section>
   );
 }

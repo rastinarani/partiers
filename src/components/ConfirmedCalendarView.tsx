@@ -61,7 +61,7 @@ export default function ConfirmedCalendarView({
       />
 
       <div>
-        <h2 className="mb-3 font-semibold">
+        <h2 className="mb-3 font-medium">
           {new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-US", {
             weekday: "long",
             month: "long",

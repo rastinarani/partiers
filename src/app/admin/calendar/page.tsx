@@ -32,7 +32,7 @@ export default async function AdminCalendarPage() {
         >
           &larr; Back to dashboard
         </Link>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Calendar</h1>
+        <h1 className="mt-2 text-3xl font-medium tracking-tight">Calendar</h1>
         <p className="mt-1 text-muted">
           Days with a dot have at least one confirmed booking. Crossed-out days
           are blocked. Pick a day to block or unblock it.

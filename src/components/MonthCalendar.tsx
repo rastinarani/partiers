@@ -155,7 +155,7 @@ export default function MonthCalendar({
             isUnavailable && !isSelected ? "bg-danger-soft/60 text-muted line-through" : "",
             isUnavailable && disabled ? "cursor-not-allowed" : "",
             !disabled && !isSelected ? "hover:bg-primary-soft" : "",
-            isSelected ? "bg-primary text-white font-semibold" : "",
+            isSelected ? "bg-primary text-white font-medium" : "",
             isToday && !isSelected ? "ring-1 ring-primary/50" : "",
           ].join(" ")}
         >
@@ -184,7 +184,7 @@ export default function MonthCalendar({
         >
           &larr;
         </button>
-        <p id={`${id}-month`} className="text-sm font-semibold" aria-live="polite" aria-atomic="true">{monthLabel}</p>
+        <p id={`${id}-month`} className="text-sm font-medium" aria-live="polite" aria-atomic="true">{monthLabel}</p>
         <button
           type="button"
           onClick={() => setViewDate(new Date(year, month + 1, 1))}

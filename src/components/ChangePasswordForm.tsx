@@ -47,7 +47,7 @@ export default function ChangePasswordForm() {
 
   return (
     <Card className="p-6">
-      <h3 className="font-semibold">Change password</h3>
+      <h3 className="font-medium">Change password</h3>
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div>
           <Label htmlFor="current-password">Current password</Label>

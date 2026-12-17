@@ -942,3 +942,5 @@ Add one line per finished step: date, step, commit, notes.
   the last menu item; the About heading changed; the booking check scopes
   "Games" to the form). Smooth scrolling was tried and removed (it made
   clicks after "Plan your party" flaky).
+
+- 2026-12-16 — Unslop design pass: warm paper palette, solid violet buttons, flat logo mark, line icons instead of emoji, activity marker dots, new hero and sections, quieter motion. Booking form, account and admin share the same styles.

@@ -3,20 +3,20 @@ import { cn } from "./cn";
 
 const VARIANTS = {
   primary:
-    "bg-gradient-to-r from-primary to-secondary-strong font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-60",
+    "bg-primary font-medium text-white hover:bg-primary-hover disabled:opacity-60",
   secondary:
-    "border border-card-border font-medium hover:bg-primary-soft hover:text-primary",
+    "border border-card-border bg-card font-medium hover:bg-raised",
   success:
-    "bg-success font-semibold text-white hover:brightness-95 disabled:opacity-40",
+    "bg-success font-medium text-white hover:brightness-95 disabled:opacity-40",
   danger:
-    "bg-danger font-semibold text-white hover:brightness-95 disabled:opacity-40",
+    "bg-danger font-medium text-white hover:brightness-95 disabled:opacity-40",
 };
 
 const SIZES = {
-  xs: "rounded-lg px-3 py-1.5 text-xs",
+  xs: "rounded-md px-3 py-1.5 text-xs",
   sm: "rounded-lg px-3 py-1.5 text-sm",
-  md: "rounded-xl px-4 py-2.5 text-sm",
-  lg: "rounded-xl px-4 py-3 text-sm",
+  md: "rounded-lg px-4 py-2.5 text-sm",
+  lg: "rounded-lg px-5 py-3 text-base",
 };
 
 export type ButtonVariant = keyof typeof VARIANTS;
@@ -37,7 +37,7 @@ export function buttonClasses({
   return cn(
     SIZES[size],
     VARIANTS[variant],
-    "transition-[transform,opacity,background-color] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed",
+    "transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed",
     className,
   );
 }

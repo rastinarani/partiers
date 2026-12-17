@@ -34,7 +34,7 @@ import BookingConfirmation, {
 import BookingSummaryDetails from "./BookingSummaryDetails";
 import MonthCalendar from "./MonthCalendar";
 import FadeIn from "./motion/FadeIn";
-import { Button, Card, FormError, Input, Label, Select, Textarea } from "./ui";
+import { ActivityDot, Button, Card, FormError, Input, Label, Select, Textarea } from "./ui";
 
 const STEPS = ["Date", "Time", "Event details", "Your info", "Review & send"];
 const TIME_SLOTS = Array.from({ length: 27 }, (_, i) => {
@@ -328,9 +328,9 @@ function BookingWizard({
                   type="button"
                   disabled={busy || index >= step}
                   onClick={() => go(index)}
-                  className={`w-full rounded-xl px-1 py-2 focus-visible:outline-2 focus-visible:outline-primary ${index === step ? "bg-primary-soft font-semibold text-primary" : "text-muted"}`}
+                  className={`w-full rounded-xl px-1 py-2 focus-visible:outline-2 focus-visible:outline-primary ${index === step ? "bg-primary-soft font-medium text-primary" : "text-muted"}`}
                 >
-                  <span className="mb-1 block font-semibold">{index + 1}</span>
+                  <span className="mb-1 block font-medium">{index + 1}</span>
                   {label}
                 </button>
               </li>
@@ -345,7 +345,7 @@ function BookingWizard({
             id="booking-step-title"
             ref={heading}
             tabIndex={-1}
-            className="mt-1 scroll-mt-24 rounded-lg text-2xl font-semibold"
+            className="mt-1 scroll-mt-24 rounded-lg text-2xl font-medium"
           >
             {STEPS[step]}
           </h2>
@@ -525,7 +525,7 @@ function BookingWizard({
                         return (
                           <label
                             key={value}
-                            className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 ${checked ? "border-primary bg-primary-soft text-primary" : "border-muted/80 hover:bg-primary-soft/50"}`}
+                            className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 ${checked ? "border-foreground bg-raised text-foreground" : "border-field-border hover:bg-raised"}`}
                           >
                             <input
                               type="checkbox"
@@ -542,7 +542,7 @@ function BookingWizard({
                                 )
                               }
                             />
-                            {checked ? "✓ " : ""}
+                            <ActivityDot activity={value} />
                             {label}
                           </label>
                         );

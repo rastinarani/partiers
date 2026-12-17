@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <a href="#main-content" className="skip-link rounded-xl bg-card px-4 py-3 font-semibold text-primary shadow-lg">
+        <a href="#main-content" className="skip-link rounded-lg bg-card px-4 py-3 font-medium text-primary shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
           Skip to main content
         </a>
         <MotionProvider>

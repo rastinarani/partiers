@@ -12,11 +12,11 @@ export default function ErrorNotice({ retry }: { retry: () => void }) {
       <Card className="p-8 text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-2xl font-bold text-primary"
+          className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-raised text-2xl font-medium text-foreground"
         >
           !
         </div>
-        <h1 className="text-2xl font-bold">We couldn’t load this page</h1>
+        <h1 className="text-2xl font-medium">We couldn’t load this page</h1>
         <p className="mt-3 text-muted">
           Something interrupted the page. Please try again in a moment. If you
           were planning a booking, your saved draft stays in this browser tab.

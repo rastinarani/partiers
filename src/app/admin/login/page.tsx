@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="mx-auto flex max-w-sm flex-col justify-center px-6 py-24">
-      <h1 className="text-center text-2xl font-bold tracking-tight">Admin Login</h1>
+      <h1 className="text-center text-2xl font-medium tracking-tight">Admin Login</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <PublicFormProtection protection={protection} />
         <div>

@@ -43,8 +43,7 @@ export default function SignupForm({ next }: { next: string | null }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col justify-center px-6 py-24">
       <div className="text-center">
-        <span className="mb-3 inline-block text-3xl">&#127882;</span>
-        <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
+        <h1 className="text-2xl">Create your account</h1>
         <p className="mt-1 text-sm text-muted">Save your details for faster booking next time.</p>
       </div>
 

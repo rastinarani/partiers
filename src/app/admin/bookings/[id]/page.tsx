@@ -47,7 +47,7 @@ export default async function BookingDetailPage({
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Booking details</h1>
+          <h1 className="text-3xl font-medium tracking-tight">Booking details</h1>
           <p className="mt-1 font-mono text-primary">
             {booking.referenceCode ?? booking._id}
           </p>
@@ -55,7 +55,7 @@ export default async function BookingDetailPage({
         <StatusBadge status={booking.status} />
       </div>
       <Card className="space-y-4 p-6">
-        <h2 className="text-xl font-semibold">Event &amp; family</h2>
+        <h2 className="text-xl font-medium">Event &amp; family</h2>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           {[
             ["Parent", booking.parentName],
@@ -101,7 +101,7 @@ export default async function BookingDetailPage({
         initialNotes={booking.adminNotes}
       />
       <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Status history</h2>
+        <h2 className="mb-4 text-xl font-medium">Status history</h2>
         <ol className="space-y-4">
           {booking.statusHistory.map((change, index) => (
             <li

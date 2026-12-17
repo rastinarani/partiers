@@ -187,12 +187,12 @@ export default function AdminBookingsList({
               aria-label={`${title} ${status} bookings`}
               className="space-y-3"
             >
-              <h3 className="pt-2 font-semibold">{title}</h3>
+              <h3 className="pt-2 font-medium">{title}</h3>
               {items.map((b) => (
                 <Card key={b._id} className="p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-semibold">
+                      <p className="font-medium">
                         {b.parentName} &middot;{" "}
                         {contactHref(b.contact) ? (
                           <a href={contactHref(b.contact)!} className="text-primary underline-offset-4 hover:underline">

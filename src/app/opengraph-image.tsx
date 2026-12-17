@@ -14,8 +14,8 @@ export default function OpenGraphImage() {
         padding: 70,
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "linear-gradient(120deg, #f1e8fe, #ffe4e8)",
-        color: "#221c35",
+        background: "#f7f4ee",
+        color: "#1f1b16",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
@@ -46,10 +46,10 @@ export default function OpenGraphImage() {
             maxWidth: 960,
           }}
         >
-          Little guests. Big fun.
+          Games, crafts and face painting for kids’ parties
         </div>
-        <div style={{ fontSize: 30, marginTop: 24, color: "#6b6280" }}>
-          Games, crafts &amp; kids’ party activities
+        <div style={{ fontSize: 30, marginTop: 24, color: "#6b6256" }}>
+          Nikki and Manna, Metro Vancouver
         </div>
       </div>
       <div
@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
         }}
       >
         <span>Birthdays · playdates · family gatherings</span>
-        <span style={{ color: "#7c3aed" }}>Plan your party</span>
+        <span style={{ color: "#7c3aed" }}>Request a date</span>
       </div>
     </div>,
     size,

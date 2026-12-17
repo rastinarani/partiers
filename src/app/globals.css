@@ -6,27 +6,39 @@
 :root {
   color-scheme: light;
 
-  --background: #fbf7ff;
-  --foreground: #221c35;
-  --card: #ffffff;
-  --card-border: #ece3fb;
+  /* Warm paper ramp: cream page, slightly lighter cards, one raised step. */
+  --background: #f7f4ee;
+  --foreground: #1f1b16;
+  --card: #fdfbf7;
+  --card-border: #e6dfd3;
+  --raised: #efe9df;
+  --field-border: #cfc6b8;
+  --muted: #6b6256;
 
-  --primary: #7c3aed; /* violet-600 */
-  --primary-hover: #6d28d9; /* violet-700 */
-  --primary-soft: #f1e8fe; /* violet-100 */
+  /* One accent: the violet from the original brand. */
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-soft: #efe9df; /* quiet raised surface, kept under the old name */
 
-  --secondary: #fb7185; /* rose-400, used for playful highlights */
-  --secondary-strong: #be185d; /* rose-700, readable behind white button text */
-  --secondary-soft: #ffe4e8;
+  /* Marker colours: one per activity, used only as small dots. */
+  --marker-games: #e4572e;
+  --marker-crafts: #d99a00;
+  --marker-face: #1f9d8a;
+  --marker-balloons: #d6477a;
+  --marker-hunt: #4f8f3a;
 
-  --accent: #f59e0b; /* amber-500 — stars, dots, sparkle bits */
-  --accent-foreground: #92400e;
-  --muted: #6b6280;
+  --secondary: #e4572e;
+  --secondary-strong: #b4411f;
+  --secondary-soft: #efe9df;
+  --accent: #d99a00;
+  --accent-foreground: #8a5a00;
 
   --danger: #b91c1c;
-  --danger-soft: #fee2e2;
+  --danger-soft: #fbe4e1;
   --success: #15803d;
-  --success-soft: #dcfce7;
+  --success-soft: #def2e3;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -37,6 +49,13 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
+  --color-raised: var(--raised);
+  --color-field-border: var(--field-border);
+  --color-marker-games: var(--marker-games);
+  --color-marker-crafts: var(--marker-crafts);
+  --color-marker-face: var(--marker-face);
+  --color-marker-balloons: var(--marker-balloons);
+  --color-marker-hunt: var(--marker-hunt);
   --color-secondary: var(--secondary);
   --color-secondary-strong: var(--secondary-strong);
   --color-secondary-soft: var(--secondary-soft);
@@ -55,6 +74,7 @@
 @layer base {
   h1, h2, h3 {
     font-family: var(--font-display);
+    font-weight: 500;
     letter-spacing: -0.02em;
   }
 }
@@ -80,63 +100,6 @@ body {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-/* Faint dot grid for hero backgrounds. */
-.bg-dots {
-  background-image: radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-@keyframes float-gentle {
-  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
-  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
-}
-
-.float-gentle {
-  animation: float-gentle 6s ease-in-out infinite;
-}
-
-/* Soft blurred color blobs used behind hero sections for a bit of fun
-   without adding any images. Usage: <div class="blob-field"><span
-   class="blob blob-1" />...</div> positioned inside a `relative` parent. */
-.blob-field {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(60px);
-  opacity: 0.35;
-}
-
-.blob-1 {
-  top: -80px;
-  left: -60px;
-  width: 260px;
-  height: 260px;
-  background: var(--primary);
-}
-
-.blob-2 {
-  top: -40px;
-  right: -80px;
-  width: 220px;
-  height: 220px;
-  background: var(--secondary);
-}
-
-.blob-3 {
-  bottom: -100px;
-  left: 30%;
-  width: 240px;
-  height: 240px;
-  background: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

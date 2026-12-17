@@ -41,8 +41,7 @@ export default function LoginForm({ next, passwordChanged = false }: { next: str
   return (
     <div className="mx-auto flex max-w-sm flex-col justify-center px-6 py-24">
       <div className="text-center">
-        <span className="mb-3 inline-block text-3xl">&#128075;</span>
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <h1 className="text-2xl">Welcome back</h1>
       </div>
 
       {passwordChanged && <p role="status" className="mt-4 text-sm text-success">Password changed. Please log in again with your new password.</p>}

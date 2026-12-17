@@ -111,7 +111,7 @@ export default function AdminBookingEditor({
 
   return (
     <Card className="space-y-5 p-6">
-      <h2 className="text-xl font-semibold">Manage booking</h2>
+      <h2 className="text-xl font-medium">Manage booking</h2>
       {isPending && (
         <p role="status" className="text-sm text-muted">
           Saving booking…
